@@ -29,17 +29,17 @@ Two colleges can ask for the same average and still carry different risks, becau
 Test it with students choosing a college, add colleges from more countries, and handle checks every term.
 
 ---
-# Video script (2 minutes 31 seconds; the rules ask for 2 to 3 minutes)
+# Video script (2 minutes 47 seconds; the rules ask for 2 to 3 minutes)
 
-The video has no sound. These words are its on-screen captions.
+The narration is a synthetic voice, made with Google Gemini. The first and last screens say so.
 
 **0:00 Title card and top of the page.** "This is The Catch, by Anish Manchanda, entered in the College division. It shows how small a slip in grades can make the cheaper college offer the expensive one."
-**0:09 The two offers: scholarship and average.** "An offer letter shows the price for your first year. When a scholarship makes that price low, you only keep it while your grades stay high enough. Here are two offers, filled in with figures from the colleges' own websites: Mississippi State, and Arkansas. Mississippi State gives $19,000 a year. To keep it, you need a 3.0 average."
-**0:30 Dark result box and bars.** "With that scholarship, it is $10,200 cheaper over 4 years. The Catch works out how much room you have. With these example grades, not much. 3 courses coming in one letter lower is enough. The scholarship ends after year 1, and Mississippi State now costs $46,800 more than Arkansas. Each yellow bar costs more than Arkansas. So here, the scholarship has to last all 4 years."
-**0:56 Grades, then "Show the smallest slip".** "Further down, you type the grades you expect, one for each course. Then press 'Show the smallest slip'. It marks the 3 courses. The first-year average drops to 2.97, just under the line. You can also press any grade yourself. With only one course lower, the average is 3.17, and the scholarship is kept."
-**1:18 Offer 2 changed to Auburn.** "Now change the second offer to Auburn. Auburn also asks for a 3.0, so the same bad grades could cost you both scholarships. The answer changes. Dropping any of these courses by one letter doesn't make Mississippi State the dearer one. Bigger drops still could."
-**1:34 "Load two Indian colleges".** "It works outside the US too. These are two colleges in India, with grades on a 10-point scale. With its top scholarship, BML Munjal is ₹4,80,000 cheaper than Bennett. If 6 courses slip by one letter, it costs ₹7,80,000 more."
-**1:51 src/engine.js.** "So how was it built? It's a web page in plain JavaScript, with no server and no accounts. The search goes through college year by year. For every grade total, it keeps only the fewest slipped courses, and checks each college's rule."
-**2:05 DISCLOSURES.md, then docs/test-output.txt.** "Claude, an AI model, wrote the code and collected the figures, under Anish's direction. So the answer needed proof. A separate test tries every combination of slips. The two answers match in all 1,000 random cases."
-**2:19 Limits on the page.** "It has limits. It assumes the yearly cost doesn't rise, only 9 colleges are built in, and students haven't tested it yet."
-**2:26 End card.** "Read your own offer letter, and look for the catch."
+**0:12 The two offers: scholarship and average.** "An offer letter shows the price for your first year. When a scholarship makes that price low, you only keep it while your grades stay high enough. Here are two offers, filled in with figures from the colleges' own websites: Mississippi State, and Arkansas. Mississippi State gives $19,000 a year. To keep it, you need a 3.0 average."
+**0:33 Dark result box and bars.** "With that scholarship, it is $10,200 cheaper over 4 years. The Catch works out how much room you have. With these example grades, not much. 3 courses coming in one letter lower is enough. The scholarship ends after year 1, and Mississippi State now costs $46,800 more than Arkansas. Each yellow bar costs more than Arkansas. So here, the scholarship has to last all 4 years."
+**1:01 Grades, then "Show the smallest slip".** "Further down, you type the grades you expect, one for each course. Then press 'Show the smallest slip'. It marks the 3 courses. The first-year average drops to 2.97, just under the line. You can also press any grade yourself. With only one course lower, the average is 3.17, and the scholarship is kept."
+**1:22 Offer 2 changed to Auburn.** "Now change the second offer to Auburn. Auburn also asks for a 3.0, so the same bad grades could cost you both scholarships. The answer changes. Dropping any of these courses by one letter doesn't make Mississippi State the dearer one. Bigger drops still could."
+**1:39 "Load two Indian colleges".** "It works outside the US too. These are two colleges in India, with grades on a 10-point scale. With its top scholarship, BML Munjal is ₹4,80,000 cheaper than Bennett. If 6 courses slip by one letter, it costs ₹7,80,000 more."
+**1:59 src/engine.js.** "So how was it built? It's a web page in plain JavaScript, with no server and no accounts. The search goes through college year by year. For every grade total, it keeps only the fewest slipped courses, and checks each college's rule."
+**2:16 DISCLOSURES.md, then docs/test-output.txt.** "Claude, an AI model, wrote the code and collected the figures, under Anish's direction. So the answer needed proof. A separate test tries every combination of slips. The two answers match in all 1,000 random cases."
+**2:32 Limits on the page.** "It has limits. It assumes the yearly cost doesn't rise, only 9 colleges are built in, and students haven't tested it yet."
+**2:42 End card.** "Read your own offer letter, and look for the catch."
