@@ -6,4 +6,4 @@
 - **Report cited:** US Government Accountability Office, GAO-23-104708.
 - **Libraries, fonts, images:** none.
 - **GradBuddy API:** not used.
-- The rupee example is made up.
+- The Indian offers use first-year fees and leave out food, because we found no separate price for it. BML Munjal says "CGPA of 8.5 every year"; we read that as the overall average. We didn't check either college's own letter grades.

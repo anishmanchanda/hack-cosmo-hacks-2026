@@ -2,10 +2,12 @@ import { SCALES, compare, yearsPaid, total, lower, hasRule } from './engine.js'
 import { COLLEGES } from '../data/colleges.js'
 const $ = id => document.getElementById(id)
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n }
-const START = { us: 'A A- B+ B+ B B B B B- A-', ten: 'A+ A A B+ B+ A B+ A B B+' }
+const START = { us: 'A A- B+ B+ B B B B B- A-', ten: 'O O A+ A+ A+ A+ A A+ A+ A' }
 const FIELDS = [['name', 'College', 'text'], ['cost', 'Full cost a year', 'number'], ['gift', 'Grants you keep whatever happens, a year', 'number'], ['award', 'Scholarship that depends on grades, a year', 'number'], ['loan', 'Loans in the offer, a year', 'number']]
 const blank = { name: '', cost: '', gift: 0, award: 0, loan: 0, min: '', minCredits: '', firstCheck: 1, probation: false }
 const real = i => ({ ...blank, minCredits: '', ...COLLEGES[i] })
+const partner = i => COLLEGES[i].india ? (i === 7 ? 8 : 7) : i === 4 ? 1 : 4
+const home = i => COLLEGES[i].india ? { cur: '₹', scale: 'ten' } : { cur: '$', scale: 'us' }
 let s = { cur: '$', years: 4, scale: 'us', offers: [real(4), real(1)], text: Array(5).fill(START.us) }
 let down = [], last = null, timer
 const saved = {} // grades typed for the scale not in use
@@ -47,11 +49,14 @@ function drawOffers() {
       f.oninput = () => { o[key] = f.validity.badInput ? 'x' : f.value; down = []; later() }
       return el('label', type === 'text' ? { className: 'wide' } : {}, label, f)
     }
-    const pick = el('select', { id: `pick${i}` }, el('option', { value: '', textContent: 'Your own offer' }), ...COLLEGES.map((c, k) => el('option', { value: k, textContent: c.name, selected: c.name === o.name })))
+    const pick = el('select', { id: `pick${i}` }, el('option', { value: '', textContent: 'Your own offer' }), ...[['India', true], ['United States', false]].map(([label, india]) => el('optgroup', { label }, ...COLLEGES.map((c, k) => !!c.india === india ? el('option', { value: k, textContent: c.name, selected: c.name === o.name }) : null))))
     pick.onchange = () => {
-      if (pick.value !== '' && (s.scale !== 'us' || s.cur !== '$')) {
-        if (!confirm('The real colleges use dollars and US grades. This will replace your other offer and your grades.')) return draw()
-        s.scale = 'us'; s.cur = '$'; s.text.fill(START.us); s.offers[1 - i] = real(pick.value === '4' ? 1 : 4) } s.offers[i] = pick.value === '' ? { ...blank } : real(+pick.value); down = []; draw(); $(`pick${i}`).focus()
+      const k = +pick.value, to = pick.value === '' ? s : home(k)
+      if (s.scale !== to.scale || s.cur !== to.cur) {
+        if (!confirm(`${COLLEGES[k].name} uses ${to.cur} and ${SCALES[to.scale].name}. This will replace your other offer and your grades.`)) return draw()
+        s.scale = to.scale; s.cur = to.cur; s.text = Array(5).fill(START[to.scale]); s.offers[1 - i] = real(partner(k))
+      }
+      s.offers[i] = pick.value === '' ? { ...blank } : real(k); down = []; draw(); $(`pick${i}`).focus()
     }
     const first = el('select', { id: `firstCheck${i}` }, ...[1, 2].map(y => el('option', { value: y, textContent: `After year ${y}`, selected: y === +o.firstCheck })))
     first.onchange = () => { o.firstCheck = +first.value; down = []; update() }
@@ -144,8 +149,9 @@ $('years').onchange = e => { s.years = +e.target.value; down = []; draw() }
 $('scale').onchange = e => { saved[s.scale] = { text: s.text, min: s.offers.map(o => [o.name, o.min]) }; s.scale = e.target.value
   const old = saved[s.scale]; s.text = old ? old.text : Array(5).fill(START[s.scale])
   s.offers.forEach((o, i) => { if (old?.min[i][0] === o.name) o.min = old.min[i][1]; else if (o.min !== '') o.min = s.scale === 'us' ? 3 : 7 }); down = []; draw() }
-$('rupee').onclick = () => { s = { cur: '₹', years: 4, scale: 'ten', text: Array(5).fill(START.ten), offers: [{ ...blank, name: 'Example College A', cost: 450000, award: 200000, min: 7 }, { ...blank, name: 'Example College B', cost: 300000 }] }; down = []; draw() }
+$('rupee').onclick = () => { s = { cur: '₹', years: 4, scale: 'ten', text: Array(5).fill(START.ten), offers: [real(7), real(8)] }; down = []; draw() }
 $('show').onclick = () => { down = []; last.slip.courses.forEach(c => { (down[c.year] ||= [])[c.course] = 1 }); update(); $('live').scrollIntoView({ block: 'center' }) }
 $('reset').onclick = () => { down = []; update() }
-$('sources').append(el('p', { textContent: 'We read these on 25 December 2026. Costs are for a student from another state and cover tuition, fees, housing and food. Each scholarship is the largest fixed yearly amount on the page, and most students won\'t qualify for it.' }), el('ul', {}, ...COLLEGES.map(c => el('li', {}, `${c.name}, ${c.scholarship}: $${c.award.toLocaleString('en-US')} a year. ${c.rule} Cost $${c.cost.toLocaleString('en-US')} (${c.costYear}). ${c.note || ''} `, el('a', { href: c.source, textContent: 'Scholarship page' }), ', ', el('a', { href: c.costSource, textContent: 'cost page' })))))
+const tag = (c, n) => c.india ? '₹' + n.toLocaleString('en-IN') : '$' + n.toLocaleString('en-US')
+$('sources').append(el('p', { textContent: 'We read these on 25 December 2026. US costs are for a student from another state and cover tuition, fees, housing and food. Each US scholarship is the largest fixed yearly amount on the page. Indian costs are first-year B.Tech CSE tuition and a triple hostel room, without one-time fees. We didn\'t find a separate food cost, so ask about it. Fees rise each year at both Indian colleges, and that alone could wipe out the small gap between them. Most students won\'t qualify for these scholarships.' }), el('ul', {}, ...COLLEGES.map(c => el('li', {}, `${c.name}, ${c.scholarship}: ${tag(c, c.award)} a year. ${c.rule} Cost ${tag(c, c.cost)} (${c.costYear}). ${c.note || ''} `, el('a', { href: c.source, textContent: 'Scholarship page' }), ', ', el('a', { href: c.costSource, textContent: 'cost page' })))))
 draw()

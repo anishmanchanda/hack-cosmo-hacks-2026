@@ -33,4 +33,4 @@
 - **Mark 7 met:** 1,000 random cases match trying every combination.
 - **The slip is counted differently now:** courses that come in one whole letter lower, each at most once. Counting single steps gave silly answers, such as one course falling from B- to F.
 - **The same grades now count at both colleges.** Our first version ignored that the other scholarship could be lost too.
-- **Works in any country:** any currency, US letters or the 10-point scale.
+- **Works in any country:** any currency, US letters or the 10-point scale. Two Indian colleges were added with first-year fees. They aren't part of marks 5 and 6.
