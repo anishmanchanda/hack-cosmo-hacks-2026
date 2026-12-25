@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Catch: how many grades is your scholarship worth?</title>
+<meta name="description" content="Compare two college offers and see how small a grade slip makes the cheaper one cost more.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23ffe45c'/><path d='M3 5h10M3 8h10M3 11h6' stroke='%23182b49' stroke-width='1.6'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>The Catch</h1>
+  <p>One college looks cheaper because of a scholarship. The scholarship depends on your grades. See how small a slip makes it the expensive one.</p>
+</header>
+<main>
+  <section aria-labelledby="h-offers">
+    <div class="bar">
+      <h2 id="h-offers">Your two offers</h2>
+      <div class="settings">
+        <label>Currency <input id="cur" size="3" maxlength="4"></label>
+        <label>Years <select id="years"><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Grades <select id="scale"></select></label>
+        <button type="button" id="rupee" class="quiet">Load a made-up rupee example</button>
+      </div>
+    </div>
+    <div class="offers" id="offers"></div>
+  </section>
+  <section id="result" class="result" aria-live="polite"></section>
+  <section aria-labelledby="h-grades" id="book">
+    <div class="bar"><h2 id="h-grades">Try it on your grades</h2>
+      <div class="settings"><button type="button" id="show">Show the smallest slip</button><button type="button" id="reset" class="quiet">Undo changes</button></div></div>
+    <p>These are example grades. Type the ones you expect, one per course. Then press any grade to drop it by one step. Courses count 3 credits each; write <code>A*4</code> for a 4-credit course.</p>
+    <p id="live" class="live" role="status"></p>
+    <div id="yearsList"></div>
+  </section>
+  <details><summary>What this counts, and what it leaves out</summary>
+    <ul>
+      <li>Four-year price means yearly cost minus money you don't pay back. Loans are shown but never taken off, because you repay them.</li>
+      <li>The same yearly cost is used every year. Prices usually rise.</li>
+      <li>Your grade average covers every course so far, and isn't rounded. Some colleges round, or leave out transfer and summer courses.</li>
+      <li>Once lost, the scholarship stays lost. Some colleges let you appeal or earn it back, so ask.</li>
+      <li>You're assumed to study full-time and to keep any scholarship at the other college.</li>
+      <li>Rules like service hours or staying in one subject aren't checked.</li>
+      <li>This isn't financial advice. Your offer letter is what counts.</li>
+    </ul>
+  </details>
+  <details><summary>Where the college figures come from</summary><div id="sources"></div></details>
+</main>
+<footer>Nothing you type leaves this page.</footer>
+<noscript>This page needs JavaScript to do the sums.</noscript>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
