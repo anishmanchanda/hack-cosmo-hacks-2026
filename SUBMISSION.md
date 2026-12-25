@@ -31,7 +31,7 @@ Test it with students choosing a college, add colleges from more countries, and 
 ---
 # Video script (2 minutes 31 seconds; the rules ask for 2 to 3 minutes)
 
-The narration is a synthetic voice (macOS "Tara"). The first and last screens say so.
+The video has no sound. These words are its on-screen captions.
 
 **0:00 Title card and top of the page.** "This is The Catch, by Anish Manchanda, entered in the College division. It shows how small a slip in grades can make the cheaper college offer the expensive one."
 **0:09 The two offers: scholarship and average.** "An offer letter shows the price for your first year. When a scholarship makes that price low, you only keep it while your grades stay high enough. Here are two offers, filled in with figures from the colleges' own websites: Mississippi State, and Arkansas. Mississippi State gives $19,000 a year. To keep it, you need a 3.0 average."
