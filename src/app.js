@@ -7,7 +7,9 @@ const FIELDS = [['name', 'College', 'text'], ['cost', 'Full cost a year', 'numbe
 const blank = { name: '', cost: '', gift: 0, award: 0, loan: 0, min: '', minCredits: '', firstCheck: 1, probation: false }
 const real = i => ({ ...blank, minCredits: '', ...COLLEGES[i] })
 let s = { cur: '$', years: 4, scale: 'us', offers: [real(4), real(1)], text: Array(5).fill(START.us) }
-let down = [], last = null
+let down = [], last = null, timer
+const saved = {} // grades typed for the scale not in use
+const later = () => { clearTimeout(timer); timer = setTimeout(update, 120) }
 
 const money = n => (n < 0 ? '-' : '') + s.cur + Math.abs(Math.round(n)).toLocaleString(s.cur === '₹' ? 'en-IN' : 'en-US')
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
@@ -15,7 +17,7 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 function readGrades(text) {
   const out = [], list = SCALES[s.scale].grades
   for (const word of text.toUpperCase().split(/[\s,]+/).filter(Boolean)) {
-    const [, g, c] = word.match(/^([A-Z][+-]?)(?:\*(\d+(?:\.5)?))?$/) || [], i = list.findIndex(x => x[0] === g), credits = c ? +c : 3
+    const [, g, c] = word.match(/^([A-Z][+-]?)(?:\*(\d+(?:\.[05])?))?$/) || [], i = list.findIndex(x => x[0] === g), credits = c ? +c : 3
     if (i < 0) return { error: `"${word.slice(0, 12)}" isn't a grade here. Use ${list.map(x => x[0]).join(', ')}.` }
     if (!(credits > 0 && credits <= 20)) return { error: `Credits in "${word.slice(0, 12)}" should be between 0.5 and 20.` }
     out.push({ g: i, credits })
@@ -28,6 +30,8 @@ function readOffer(o, i) {
     n[k] = o[k] === '' ? 0 : Number(o[k])
     if (!Number.isFinite(n[k]) || n[k] < 0 || n[k] > 1e9) return { error: 'Use numbers from 0 up to 1,000,000,000.', field: k }
   }
+  for (const k of ['cost', 'gift', 'award', 'loan']) n[k] = Math.round(n[k])
+  if (Math.abs(n.min * 100 - Math.round(n.min * 100)) > 1e-6) return { error: 'Use at most two decimals for the average.', field: 'min' }
   if (!n.cost) return { error: 'Add the full cost for one year.', field: 'cost' }
   if (n.gift + n.award > n.cost) return { error: 'The grants and scholarship add up to more than the cost. Check the amounts.', field: 'award' }
   if (n.min > SCALES[s.scale].max) return { error: `The average you need can't be above ${SCALES[s.scale].max}.`, field: 'min' }
@@ -39,11 +43,16 @@ function drawOffers() {
   $('offers').replaceChildren(...s.offers.map((o, i) => {
     const input = (key, label, type, extra = {}) => {
       const f = el('input', { type, id: `${key}${i}`, value: o[key] ?? '', ...(type === 'number' ? { min: 0, step: 'any', inputMode: 'decimal' } : { maxLength: 40 }), ...extra })
-      f.oninput = () => { o[key] = f.value; down = []; update() }
+      f.setAttribute('aria-describedby', `err${i}`)
+      f.oninput = () => { o[key] = f.validity.badInput ? 'x' : f.value; down = []; later() }
       return el('label', type === 'text' ? { className: 'wide' } : {}, label, f)
     }
     const pick = el('select', { id: `pick${i}` }, el('option', { value: '', textContent: 'Your own offer' }), ...COLLEGES.map((c, k) => el('option', { value: k, textContent: c.name, selected: c.name === o.name })))
-    pick.onchange = () => { if (pick.value !== '' && (s.scale !== 'us' || s.cur !== '$')) { s.scale = 'us'; s.cur = '$'; s.text.fill(START.us); s.offers[1 - i] = real(pick.value === '4' ? 1 : 4) } s.offers[i] = pick.value === '' ? { ...blank } : real(+pick.value); down = []; draw() }
+    pick.onchange = () => {
+      if (pick.value !== '' && (s.scale !== 'us' || s.cur !== '$')) {
+        if (!confirm('The real colleges use dollars and US grades. This will replace your other offer and your grades.')) return draw()
+        s.scale = 'us'; s.cur = '$'; s.text.fill(START.us); s.offers[1 - i] = real(pick.value === '4' ? 1 : 4) } s.offers[i] = pick.value === '' ? { ...blank } : real(+pick.value); down = []; draw(); $(`pick${i}`).focus()
+    }
     const first = el('select', { id: `firstCheck${i}` }, ...[1, 2].map(y => el('option', { value: y, textContent: `After year ${y}`, selected: y === +o.firstCheck })))
     first.onchange = () => { o.firstCheck = +first.value; down = []; update() }
     const prob = el('input', { type: 'checkbox', id: `probation${i}`, checked: !!o.probation }); prob.onchange = () => { o.probation = prob.checked; down = []; update() }
@@ -58,7 +67,8 @@ function drawOffers() {
 function drawYears() {
   $('yearsList').replaceChildren(...Array.from({ length: s.years }, (_, y) => {
     const f = el('input', { id: `grades${y}`, value: s.text[y], autocomplete: 'off', maxLength: 200 })
-    f.oninput = () => { s.text[y] = f.value; down = []; update() }
+    f.setAttribute('aria-describedby', `gerr${y}`)
+    f.oninput = () => { s.text[y] = f.value; down = []; later() }
     return el('div', { className: 'year' }, el('label', {}, `Year ${y + 1}`, f), el('p', { className: 'err', id: `gerr${y}`, hidden: true }), el('div', { className: 'chips', id: `chips${y}` }), el('div', { id: `check${y}` }))
   }))
 }
@@ -69,12 +79,13 @@ function sentence(r, o) {
   const big = (...k) => el('p', { className: 'big' }, ...k), mark = t => el('mark', { textContent: t })
   if (r.kind === 'tie') return [big(`Both cost ${money(r.full[0])} over ${N} years if you keep every scholarship.`)]
   if (r.kind === 'none') return [big(`${a.name} is ${gap} cheaper over ${N} years.`), el('p', { textContent: a.award ? 'You haven\'t added a rule for its scholarship. If the letter has one, put it in the fine print above.' : 'Its price doesn\'t depend on your grades, so there\'s no catch in the numbers you gave.' })]
-  if (r.kind === 'safe') return [big(`${a.name} is ${gap} cheaper, and stays cheaper even if you lose the scholarship.`), el('p', { textContent: `Losing it at the first chance would bring ${a.name} to ${money(r.worst)}, still under ${b.name} at ${money(r.full[1 - r.cheaper])}.` })]
+  if (r.kind === 'safe' && r.worst === r.full[r.cheaper]) return [big(`${a.name} is ${gap} cheaper over ${N} years.`), el('p', { textContent: `Under this rule, the scholarship can't be lost within ${N} years.` })]
+  if (r.kind === 'safe') return [big(`${a.name} is ${gap} cheaper, and never costs more even if you lose the scholarship.`), el('p', { textContent: `Losing it at the first chance would bring ${a.name} to ${money(r.worst)}. ${b.name} costs ${money(r.full[1 - r.cheaper])}.` })]
   const out = [], until = r.needYears >= N ? `all ${N} years` : `at least ${plural(r.needYears, 'year')}`
   const both = hasRule(b)
-  if (!r.slip) out.push(big(`${a.name} is ${gap} cheaper, `, mark('and no letter-grade slip changes that.')), el('p', { textContent: both ? `Grades low enough to lose this scholarship in time would cost you the one at ${b.name} too.` : 'Even with every course one letter lower, the scholarship lasts long enough.' }))
+  if (!r.slip) out.push(big(`${a.name} is ${gap} cheaper, `, mark('and dropping any of these courses by one letter doesn\'t change that.')), el('p', { textContent: both ? `That counts both scholarships, because the same grades are used at ${b.name}. Bigger drops could still change it, so try some below.` : 'Even with every course one letter lower, the scholarship lasts long enough. Bigger drops could still change it.' }))
   else {
-    out.push(r.slip.count ? big(`${a.name} is ${gap} cheaper, until `, mark(`${plural(r.slip.count, 'course')} ${r.slip.count === 1 ? 'comes' : 'come'} in one letter lower.`)) : big(`${a.name} looks ${gap} cheaper. `, mark('The grades you expect make it the dearer one.')))
+    out.push(r.slip.count ? big(`${a.name} is ${gap} cheaper, until `, mark(`${plural(r.slip.count, 'course')} ${r.slip.count === 1 ? 'comes' : 'come'} in one letter lower.`)) : big(`${a.name} looks ${gap} cheaper if every scholarship lasts. `, mark('The grades you expect make it the dearer one.')))
     const bLost = r.slip.kept[1 - r.cheaper] < N
     out.push(el('p', { textContent: `${r.slip.count ? 'Then' : 'With those grades,'} its scholarship ends after year ${r.slip.kept[r.cheaper]} and ${a.name} costs ${money(r.slip.cost[r.cheaper])}. That's ${money(r.slip.cost[r.cheaper] - r.slip.cost[1 - r.cheaper])} more than ${b.name}${bLost ? `, even though that scholarship would end after year ${r.slip.kept[1 - r.cheaper]}` : ''}.` }))
   }
@@ -86,7 +97,7 @@ function bars(r, o) {
   const c = r.cheaper, a = o[c], N = s.years, other = r.full[1 - c], rows = [[`${o[1 - c].name}`, other, 'other']]
   const from = (a.firstCheck || 1) + (a.probation ? 1 : 0)
   rows.push([`${a.name}, scholarship kept`, r.full[c], ''])
-  if (r.kind !== 'none') for (let k = N - 1; k >= from; k--) rows.push([`${a.name}, lost after year ${k}`, total(a, N, k), total(a, N, k) > other ? 'over' : ''])
+  if (r.kind !== 'none') for (let k = N - 1; k >= from; k--) rows.push([`${a.name}, lost after year ${k}${total(a, N, k) > other ? ' (costs more)' : ''}`, total(a, N, k), total(a, N, k) > other ? 'over' : ''])
   const max = Math.max(...rows.map(x => x[1]), 1)
   return el('div', { className: 'bars' }, el('p', { textContent: `Price over ${N} years. Yellow means it costs more than ${o[1 - c].name}${hasRule(o[1 - c]) ? ' with its scholarship kept' : ''}.` }), ...rows.map(([t, v, k]) => { const f = el('div', { className: `fill ${k}` }); f.style.width = `${100 * v / max}%`; return el('div', { className: 'row' }, el('span', { textContent: t }), el('div', { className: 'track' }, f), el('span', { className: 'num', textContent: money(v) })) }))
 }
@@ -110,7 +121,7 @@ function drawGrades(offers, grades, r) {
   now.forEach((y, i) => {
     $(`chips${i}`).replaceChildren(...y.map((x, j) => {
       const was = list[grades[i][j].g][0], is = list[x.g][0], b = el('button', { type: 'button', className: 'chip' + (was !== is ? ' down' : '') }, was !== is ? el('s', { textContent: was }) : null, is)
-      b.setAttribute('aria-label', `Year ${i + 1}, course ${j + 1}: ${is}${was !== is ? `, was ${was}` : ''}. Make it one letter lower.`)
+      b.setAttribute('aria-label', `Year ${i + 1}, course ${j + 1}: ${is}${was !== is ? `, was ${was}` : ''}. ${x.g < list.length - 1 ? 'Make it one letter lower.' : was !== is ? `Put it back to ${was}.` : 'Already the lowest grade.'}`)
       b.onclick = () => { (down[i] ||= [])[j] = x.g < list.length - 1 ? (down[i][j] || 0) + 1 : 0; drawGrades(offers, grades, r); $(`chips${i}`).children[j].focus() }
       return b
     }))
@@ -128,9 +139,11 @@ function drawGrades(offers, grades, r) {
 function draw() { $('cur').value = s.cur; $('years').value = s.years; $('scale').value = s.scale; drawOffers(); drawYears(); update() }
 
 $('scale').append(...Object.entries(SCALES).map(([k, v]) => el('option', { value: k, textContent: v.name })))
-$('cur').oninput = e => { s.cur = e.target.value; update() }
+$('cur').oninput = e => { s.cur = e.target.value; later() }
 $('years').onchange = e => { s.years = +e.target.value; down = []; draw() }
-$('scale').onchange = e => { s.scale = e.target.value; s.text.fill(START[s.scale]); s.offers.forEach(o => { if (o.min !== '') o.min = s.scale === 'us' ? 3 : 7 }); down = []; draw() }
+$('scale').onchange = e => { saved[s.scale] = { text: s.text, min: s.offers.map(o => [o.name, o.min]) }; s.scale = e.target.value
+  const old = saved[s.scale]; s.text = old ? old.text : Array(5).fill(START[s.scale])
+  s.offers.forEach((o, i) => { if (old?.min[i][0] === o.name) o.min = old.min[i][1]; else if (o.min !== '') o.min = s.scale === 'us' ? 3 : 7 }); down = []; draw() }
 $('rupee').onclick = () => { s = { cur: '₹', years: 4, scale: 'ten', text: Array(5).fill(START.ten), offers: [{ ...blank, name: 'Example College A', cost: 450000, award: 200000, min: 7 }, { ...blank, name: 'Example College B', cost: 300000 }] }; down = []; draw() }
 $('show').onclick = () => { down = []; last.slip.courses.forEach(c => { (down[c.year] ||= [])[c.course] = 1 }); update(); $('live').scrollIntoView({ block: 'center' }) }
 $('reset').onclick = () => { down = []; update() }

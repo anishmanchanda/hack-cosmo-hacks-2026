@@ -1,6 +1,6 @@
 // All grade sums are whole numbers, so a GPA sitting exactly on the minimum is never lost to rounding.
 export const SCALES = {
-  us: { name: 'US letters, out of 4', max: 4, letter: 3, grades: [['A', 4], ['A-', 3.7], ['B+', 3.3], ['B', 3], ['B-', 2.7], ['C+', 2.3], ['C', 2], ['C-', 1.7], ['D+', 1.3], ['D', 1], ['F', 0]] },
+  us: { name: 'US letters, out of 4', max: 4, letter: 3, grades: [['A', 4], ['A-', 3.7], ['B+', 3.3], ['B', 3], ['B-', 2.7], ['C+', 2.3], ['C', 2], ['C-', 1.7], ['D+', 1.3], ['D', 1], ['D-', 0.7], ['F', 0]] },
   ten: { name: '10-point letters (O to F)', max: 10, letter: 1, grades: [['O', 10], ['A+', 9], ['A', 8], ['B+', 7], ['B', 6], ['C', 5], ['P', 4], ['F', 0]] },
 }
 const points = (scale, i) => Math.round(SCALES[scale].grades[i][1] * 10)
@@ -16,8 +16,8 @@ export const lower = (g, scale) => Math.min(g + SCALES[scale].letter, SCALES[sca
 // One renewal check after year t. state.kept is 0 while the scholarship is running, then the years it was paid.
 function check(offer, state, t, pts, all, earned) {
   if (state.kept || !hasRule(offer) || t < (offer.firstCheck || 1)) return state
-  if (10 * pts >= Math.round((offer.min || 0) * 100) * all && earned >= (offer.minCredits || 0)) return { kept: 0, warned: false }
-  return offer.probation && !state.warned ? { kept: 0, warned: true } : { kept: t, warned: false }
+  if (10 * pts >= Math.round((offer.min || 0) * 100) * all && earned >= (offer.minCredits || 0)) return { ...state, warned: false }
+  return offer.probation && !state.used ? { kept: 0, warned: true, used: true } : { ...state, kept: t, warned: false }
 }
 const yearSums = (year, scale) => ({ pts: sum(year, c => points(scale, c.g) * units(c)), all: sum(year, units), earned: sum(year, c => points(scale, c.g) ? c.credits : 0) })
 
@@ -50,7 +50,7 @@ export function smallestSlip(offers, c, grades, scale) {
     const next = new Map()
     for (const s of now.values()) for (const w of ways.values()) {
       const pts = s.pts + w.pts, states = offers.map((o, i) => check(o, s.states[i], t, pts, all, w.earned))
-      keep(next, `${pts}|${states.map(x => x.kept + (x.warned ? 'w' : '')).join('|')}`, { count: s.count + w.count, pts, states, courses: [...s.courses, ...w.courses] })
+      keep(next, `${pts}|${states.map(x => x.kept + (x.used ? 'u' : '')).join('|')}`, { count: s.count + w.count, pts, states, courses: [...s.courses, ...w.courses] })
     }
     now = next
   }
@@ -69,6 +69,6 @@ export function compare(offers, grades, scale) {
   if (!hasRule(offer)) return { ...base, kind: 'none' }
   const first = Math.min(N, (offer.firstCheck || 1) + (offer.probation ? 1 : 0))
   if (total(offer, N, first) <= other) return { ...base, kind: 'safe', worst: total(offer, N, first) }
-  let needYears = first; while (total(offer, N, needYears) > other) needYears++
+  let needYears = first; while (total(offer, N, needYears) >= other) needYears++
   return { ...base, kind: 'catch', needYears, slip: smallestSlip(offers, c, grades, scale) }
 }

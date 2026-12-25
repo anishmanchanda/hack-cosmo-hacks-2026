@@ -3,6 +3,18 @@ import assert from 'node:assert/strict'
 import { SCALES, compare, yearsPaid, total, gpa, lower } from '../src/engine.js'
 let seed = 7; const r = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n }
 const L = (s, credits = 3) => s.split(' ').map(x => ({ g: SCALES.us.grades.findIndex(y => y[0] === x), credits }))
+// The renewal rules written a second time, on purpose, without using anything from the engine.
+const paidAgain = (o, years, scale) => {
+  if (!o.award || !(o.min || o.minCredits)) return years.length
+  const value = c => SCALES[scale].grades[c.g][1]; let warnings = o.probation ? 1 : 0
+  for (let y = 1; y < years.length; y++) {
+    if (y < (o.firstCheck || 1)) continue
+    const all = years.slice(0, y).flat(), avg = all.reduce((t, c) => t + value(c) * c.credits, 0) / all.reduce((t, c) => t + c.credits, 0)
+    const passed = years[y - 1].reduce((t, c) => t + (value(c) > 0 ? c.credits : 0), 0)
+    if (avg < (o.min || 0) - 1e-9 || passed < (o.minCredits || 0)) { if (!warnings) return y; warnings = 0 }
+  }
+  return years.length
+}
 const plain = { cost: 30000, gift: 0, award: 0 }
 
 test('smallest slip matches trying every combination, 1,000 random cases with a catch', () => {
@@ -22,7 +34,7 @@ test('smallest slip matches trying every combination, 1,000 random cases with a 
       if (steps >= best) return
       if (i === flat.length) {
         let k = 0; const g = grades.map((y, yi) => yi === N - 1 ? y : y.map(c => ({ ...c, g: now[k++] })))
-        if (total(a, N, yearsPaid(a, g, scale).kept) > total(b, N, yearsPaid(b, g, scale).kept)) best = steps
+        if (total(a, N, paidAgain(a, g, scale)) > total(b, N, paidAgain(b, g, scale))) best = steps
         return
       }
       walk(i + 1, steps, [...now, flat[i].g]); walk(i + 1, steps + 1, [...now, lower(flat[i].g, scale)])
@@ -60,7 +72,7 @@ test('no condition, still cheaper after losing it, and a tie', () => {
 })
 test('a letter lower keeps the plus or minus, and stops at F', () => {
   const to = g => SCALES.us.grades[lower(SCALES.us.grades.findIndex(x => x[0] === g), 'us')][0]
-  assert.deepEqual(['A', 'B+', 'C', 'C-', 'D', 'F'].map(to), ['B', 'C+', 'D', 'F', 'F', 'F'])
+  assert.deepEqual(['A', 'B+', 'C', 'C-', 'D', 'F'].map(to), ['B', 'C+', 'D', 'D-', 'F', 'F'])
 })
 test('when both offers have the same rule, the same slip costs both scholarships', () => {
   const g = Array(4).fill(L('A A- B+ B+ B B B B B- A-')), a = { cost: 45286, gift: 0, award: 19000, min: 3 }, b = { cost: 53232, gift: 0, award: 20000, min: 3 }
@@ -71,4 +83,12 @@ test('twenty courses a year for five years is still quick', () => {
   const y = Array.from({ length: 20 }, (_, i) => ({ g: i % 7, credits: [1, 1.5, 2, 3, 4][i % 5] })), t = Date.now()
   compare([{ cost: 40000, gift: 0, award: 15000, min: 2.6, probation: true }, { cost: 35000, gift: 0, award: 5000, min: 2.5 }], Array(5).fill(y), 'us')
   const ms = Date.now() - t; console.log(`largest case took ${ms} ms`); assert.ok(ms < 3000)
+})
+test('the warning year is given once', () => {
+  const g = [L('C'), L('A A'), L('F F F F'), L('A'), L('A')]
+  assert.equal(yearsPaid({ award: 1, min: 3, probation: true }, g, 'us').kept, 3)
+})
+test('a price that only ties does not count as cheaper', () => {
+  const g = Array(4).fill(L('A A A A'))
+  assert.equal(compare([{ cost: 450000, gift: 0, award: 200000, min: 3 }, { cost: 300000, gift: 0, award: 0 }], g, 'us').needYears, 4)
 })

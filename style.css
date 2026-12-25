@@ -1,6 +1,6 @@
 :root{--ink:#182b49;--soft:#55627a;--line:#cfd6e1;--desk:#e9edf3;--paper:#fff;--mark:#ffe45c;--bad:#b3261e;--good:#1c6b4a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;overflow-wrap:anywhere;background:var(--desk);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header,main,footer{max-width:1040px;margin:auto;padding:0 20px}
 header{padding-top:36px}
 h1{font:700 clamp(40px,8vw,68px)/1 Georgia,"Times New Roman",serif;margin:0;display:inline;background:linear-gradient(transparent 58%,var(--mark) 58% 92%,transparent 92%)}
@@ -10,8 +10,9 @@ section{margin:36px 0}
 .bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .settings{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .settings label{font-size:15px}
-input,select,button{font:inherit;color:inherit;min-height:44px;border:1px solid #8793a8;border-radius:6px;background:#fff;padding:6px 10px;max-width:100%}
+input,select,button{font:inherit;color:inherit;min-height:44px;border:1px solid #6b7890;border-radius:6px;background:#fff;padding:6px 10px;max-width:100%}
 button{background:var(--ink);color:#fff;border-color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
 button.quiet{background:transparent;color:var(--ink)}
 :focus-visible{outline:3px solid #2563c9;outline-offset:2px}
 .offers{display:grid;grid-template-columns:1fr 1fr;gap:20px}
