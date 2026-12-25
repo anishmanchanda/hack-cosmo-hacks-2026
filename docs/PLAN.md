@@ -15,7 +15,7 @@
 ## Changed 25 Dec 2026, 12:25, after marks 1, 2 and 4 and a review
 - **New headline: grades, not chances.** "Two Bs becoming Cs in first year makes Offer A the expensive one." Students can't know their "chance of keeping it", so they can't act on 71%.
 - **Letter reading dropped** because it isn't new (TuitionFit, College Raptor, Road2College). It was never tested. Pass mark 3 no longer applies. Offers are typed in.
-- **Mark 4 met as far as we can tell.** Nine searches and pages opened on 25 Dec. Nothing found links grades to which offer is cheaper. Say "we found no tool that does this", never "first" or "only".
+- **Mark 4 met as far as we can tell.** Five searches (one returned nothing) and three tool pages opened on 25 Dec. Nothing found links grades to which offer is cheaper. Say "we found no tool that does this", never "first" or "only".
 
 ### How it works, exactly and with no probabilities
 1. How many years must the scholarship last for A to stay cheaper than B?
