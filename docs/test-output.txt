@@ -1,17 +1,17 @@
 compared 1000 cases with a catch: 286 with a warning year, 534 where both offers have a rule, 409 where no slip can do it
-largest case took 84 ms
-✔ smallest slip matches trying every combination, 1,000 random cases with a catch (147.484208ms)
-✔ the slip shown really does lose the scholarship (0.358458ms)
-✔ a GPA exactly on the minimum is kept (0.356458ms)
-✔ first check in year two ignores a bad first year (0.186ms)
-✔ one bad check with a probation year is forgiven (0.207667ms)
-✔ failed courses do not earn credits (0.092666ms)
-✔ no condition, still cheaper after losing it, and a tie (0.10425ms)
-✔ a letter lower keeps the plus or minus, and stops at F (2.374833ms)
-✔ when both offers have the same rule, the same slip costs both scholarships (2.071416ms)
-✔ twenty courses a year for five years is still quick (84.750958ms)
-✔ the warning year is given once (0.11925ms)
-✔ a price that only ties does not count as cheaper (0.17875ms)
+largest case took 53 ms
+✔ smallest slip matches trying every combination, 1,000 random cases with a catch (99.803292ms)
+✔ the slip shown really does lose the scholarship (0.263875ms)
+✔ a GPA exactly on the minimum is kept (0.094291ms)
+✔ first check in year two ignores a bad first year (0.060083ms)
+✔ one bad check with a probation year is forgiven (0.080125ms)
+✔ failed courses do not earn credits (0.076875ms)
+✔ no condition, still cheaper after losing it, and a tie (0.06525ms)
+✔ a letter lower keeps the plus or minus, and stops at F (0.629375ms)
+✔ when both offers have the same rule, the same slip costs both scholarships (0.766292ms)
+✔ twenty courses a year for five years is still quick (53.435667ms)
+✔ the warning year is given once (0.110916ms)
+✔ a price that only ties does not count as cheaper (0.168625ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -19,7 +19,7 @@ largest case took 84 ms
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 329.06375
+ℹ duration_ms 212.112667
 11 of 21 pairs flip (52%) if only the cheaper college's scholarship is lost at its first check. Pass mark: 30%.
 - Alabama in Huntsville is $37,496 cheaper than Arkansas, or $6,504 dearer after losing it
 - Alabama in Huntsville is $27,296 cheaper than Mississippi State, or $16,704 dearer after losing it
@@ -46,4 +46,6 @@ Ohio State: four years $186,036
 - Auburn against Ohio State: 3 courses one letter lower
 - Kentucky against Ohio State: 3 courses one letter lower
 
-India, from a 9.0 average: BML Munjal is Rs 60,000 cheaper than Bennett, until 6 courses come in one letter lower. Then it costs Rs 8,85,000 more.
+India, with each year's published fees: BML Munjal Rs 10,34,430 with the scholarship kept, Rs 23,69,430 if lost after year 1. Bennett Rs 14,65,000 to Rs 15,39,790 with its scholarship kept.
+
+India, from a 9.0 average: BML Munjal is Rs 4,80,000 cheaper than Bennett, until 6 courses come in one letter lower. Then it costs Rs 7,80,000 more.

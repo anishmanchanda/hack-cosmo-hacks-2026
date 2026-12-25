@@ -6,7 +6,7 @@ Two college offers. One looks cheaper because of a scholarship, and the scholars
 
 Example from the page: Mississippi State is $10,200 cheaper than Arkansas over four years, until 3 of 10 first-year courses come in one letter lower. Then it costs $46,800 more.
 
-In India, BML Munjal and Bennett cost almost the same with their scholarships: ₹60,000 apart over four years at first-year fees. But BML Munjal's needs an 8.5 average and Bennett's needs 8. From a 9.0 average, 6 of 10 courses coming in one letter lower makes BML Munjal ₹8,85,000 dearer.
+In India, BML Munjal with its top scholarship is ₹4,80,000 cheaper than Bennett over four years, at first-year fees. But BML Munjal's needs an 8.5 average and Bennett's needs 8. From a 9.0 average, 6 of 10 courses coming in one letter lower makes BML Munjal ₹7,80,000 dearer.
 
 ## What it does
 1. You type in two offers, or load one of nine real colleges, seven in the US and two in India. Any currency works, with US letter grades or the 10-point scale used in India.
@@ -29,7 +29,7 @@ A US government report estimated that 91% of colleges leave out or understate wh
 
 ## Limits
 - We planned to check 16 US colleges and stopped at 7 that published every figure we needed. They aren't a fair sample.
-- Prices stay the same each year, and a lost scholarship stays lost. Fees really do rise at both Indian colleges, which could wipe out the ₹60,000 gap between them.
+- Prices stay the same each year, and a lost scholarship stays lost. Fees really do rise at both Indian colleges. We checked their published yearly fees, and the answer stays the same.
 - Letters on the 10-point scale differ between colleges. We used O, A+, A, B+, B, C, P and F.
 - It doesn't check rules such as service hours, or colleges that check every term.
 - No students have tested it yet. It isn't financial advice.
