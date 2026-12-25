@@ -1,0 +1,28 @@
+# The Catch (working name)
+
+**Problem.** A student has two or three college aid offers. The biggest number isn't always the best offer: loans are listed as "aid", costs are left out, and a scholarship can vanish in year two if grades dip.
+**Who.** Students choosing between offers, and the counsellors helping them.
+**Idea.** Paste the offers. The page separates money you keep from money you repay, finds the costs and conditions the letter leaves out, and works out the four-year price. For a scholarship with a condition, it doesn't guess your chance of keeping it. It gives the exact tipping point: "Offer A is only cheaper if your chance of keeping the scholarship each year is above 71%."
+**Prizes it fits.** College+ division, and GradBuddy's award for decisions about paying for education.
+**Not a repeat.** Thin Ice (surprise bills in one month) is the nearest earlier entry. New problem and new code, but a similar way of thinking: both look for the smallest slip that changes the result. Say so in DISCLOSURES.
+
+## Pass marks, set 25 Dec 2026 before any test
+1. **Is it real?** An official source must confirm that offer letters commonly hide the net price or present loans as aid. Otherwise drop the idea.
+2. **Is the tipping point useful?** On at least 20 made-up but realistic offer pairs, fixed in advance, the condition must be able to change which offer is cheaper in at least 30%. Otherwise drop the headline.
+3. **Can it read letters?** On at least 15 published sample letters it wasn't tuned on, it must label at least 90% of money lines correctly (gift, loan, work, cost), and must ask rather than guess when unsure. If it fails, switch to typed-in offers and say so.
+4. **Is it new?** Search for tools that already give a tipping point for renewal conditions. If one does, change the angle or drop.
+
+## Changed 25 Dec 2026, 12:25, after marks 1, 2 and 4 and a review
+- **New headline: grades, not chances.** "Two Bs becoming Cs in first year makes Offer A the expensive one." Students can't know their "chance of keeping it", so they can't act on 71%.
+- **Letter reading dropped** because it isn't new (TuitionFit, College Raptor, Road2College). It was never tested. Pass mark 3 no longer applies. Offers are typed in.
+- **Mark 4 met as far as we can tell.** Nine searches and pages opened on 25 Dec. Nothing found links grades to which offer is cheaper. Say "we found no tool that does this", never "first" or "only".
+
+### How it works, exactly and with no probabilities
+1. How many years must the scholarship last for A to stay cheaper than B?
+2. Which renewal checks come before that point?
+3. From the grades the student expects, what is the smallest grade slip that fails one of those checks? Smallest means fewest letter-grade steps; ties go to the earliest check.
+
+### New pass marks, written before collecting any data
+5. **Real rules fit.** Collect 16 merit scholarships from official college pages: amount, renewal rule, published cost, address and date read. Take the first ones found that state all three, and keep every one, including those that don't fit. The model must represent at least 13 of 16 (80%) exactly. Otherwise drop.
+6. **It changes real choices.** Order the 16 by college name, and pair each with every other (120 pairs). Losing a scholarship after year one must change which of the two is cheaper in at least 30% of pairs. Otherwise drop the headline.
+7. **It's right.** On at least 1,000 random small cases, the grade-slip answer must match trying every combination, with no mismatches.
