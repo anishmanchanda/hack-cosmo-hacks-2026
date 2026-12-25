@@ -26,3 +26,11 @@
 5. **Real rules fit.** Collect 16 merit scholarships from official college pages: amount, renewal rule, published cost, address and date read. Take the first ones found that state all three, and keep every one, including those that don't fit. The model must represent at least 13 of 16 (80%) exactly. Otherwise drop.
 6. **It changes real choices.** Order the 16 by college name, and pair each with every other (120 pairs). Losing a scholarship after year one must change which of the two is cheaper in at least 30% of pairs. Otherwise drop the headline.
 7. **It's right.** On at least 1,000 random small cases, the grade-slip answer must match trying every combination, with no mismatches.
+
+## Changed 25 Dec 2026, 12:50, while building
+- **Mark 5 was not met as written.** We stopped collecting at 7 complete colleges, not 16, because searching was slow. We can't claim "80% of real rules fit". The 7 were kept because their pages gave all three facts, so they are not a fair sample. Rules we saw that don't fit: service hours (Memphis), an award that pays whatever tuition is left (Utah), and a check every term with warnings (Alabama, Tuscaloosa).
+- **Mark 6 met on 7 colleges:** 11 of 21 pairs (52%) flip if only the cheaper college's scholarship is lost at its first check. When the same grades count at both colleges, starting from our example grades, only 4 of 21 flip. Always give both numbers.
+- **Mark 7 met:** 1,000 random cases match trying every combination.
+- **The slip is counted differently now:** courses that come in one whole letter lower, each at most once. Counting single steps gave silly answers, such as one course falling from B- to F.
+- **The same grades now count at both colleges.** Our first version ignored that the other scholarship could be lost too.
+- **Works in any country:** any currency, US letters or the 10-point scale.

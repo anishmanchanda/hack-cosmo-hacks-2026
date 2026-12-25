@@ -1,40 +1,43 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SCALES, compare, yearsPaid, total, gpa } from '../src/engine.js'
+import { SCALES, compare, yearsPaid, total, gpa, lower } from '../src/engine.js'
 let seed = 7; const r = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n }
 const L = (s, credits = 3) => s.split(' ').map(x => ({ g: SCALES.us.grades.findIndex(y => y[0] === x), credits }))
 const plain = { cost: 30000, gift: 0, award: 0 }
 
 test('smallest slip matches trying every combination, 1,000 random cases with a catch', () => {
-  let catches = 0, withProbation = 0
+  let catches = 0, withProbation = 0, bothRules = 0, impossible = 0
   for (let n = 0; n < 20000 && catches < 1000; n++) {
     const scale = r(2) ? 'us' : 'ten', last = SCALES[scale].grades.length - 1, N = 3 + r(2)
-    const grades = Array.from({ length: N }, (_, y) => Array.from({ length: N === 3 && y < 2 ? 1 + r(2) : 1 }, () => ({ g: r(last), credits: [1.5, 2, 3, 4][r(4)] })))
+    const grades = Array.from({ length: N }, (_, y) => Array.from({ length: 1 + r(3) }, () => ({ g: r(last), credits: [1.5, 2, 3, 4][r(4)] })))
     const a = { cost: 30000 + r(9) * 1000, gift: 0, award: 6000 + r(9) * 1000, min: (scale === 'us' ? 2 : 5) + r(16) / 10, firstCheck: 1 + r(2), probation: !!r(2) }
     const b = { ...plain, cost: 26000 + r(9) * 1000 }
+    if (r(3) === 0) a.minCredits = 1 + r(6)
+    if (r(2)) Object.assign(b, { cost: b.cost + 5000, award: 5000, min: (scale === 'us' ? 2 : 5) + r(16) / 10, firstCheck: 1 + r(2), probation: !!r(2) })
     const got = compare([a, b], grades, scale)
     if (got.kind !== 'catch' || got.cheaper !== 0) continue
-    catches++; withProbation += a.probation
+    catches++; withProbation += a.probation; bothRules += b.award > 0
     const flat = grades.slice(0, -1).flat(); let best = Infinity
     const walk = (i, steps, now) => {
       if (steps >= best) return
       if (i === flat.length) {
         let k = 0; const g = grades.map((y, yi) => yi === N - 1 ? y : y.map(c => ({ ...c, g: now[k++] })))
-        if (total(a, N, yearsPaid(a, g, scale).kept) > total(b, N)) best = steps
+        if (total(a, N, yearsPaid(a, g, scale).kept) > total(b, N, yearsPaid(b, g, scale).kept)) best = steps
         return
       }
-      for (let g = flat[i].g; g <= last; g++) walk(i + 1, steps + g - flat[i].g, [...now, g])
+      walk(i + 1, steps, [...now, flat[i].g]); walk(i + 1, steps + 1, [...now, lower(flat[i].g, scale)])
     }
-    walk(0, 0, [])
+    walk(0, 0, []); impossible += best === Infinity
     assert.equal(got.slip ? got.slip.count : Infinity, best, JSON.stringify({ a, b, grades, scale }))
   }
-  console.log(`compared ${catches} cases with a catch, ${withProbation} of them with a probation year`)
-  assert.ok(catches === 1000 && withProbation >= 100)
+  console.log(`compared ${catches} cases with a catch: ${withProbation} with a warning year, ${bothRules} where both offers have a rule, ${impossible} where no slip can do it`)
+  assert.ok(catches === 1000 && withProbation >= 100 && bothRules >= 100)
 })
 test('the slip shown really does lose the scholarship', () => {
   const a = { cost: 40000, gift: 0, award: 15000, min: 3, minCredits: 0 }, g = [L('A B B C+'), L('B B B B'), L('B B B B'), L('B B B B')]
-  const c = compare([a, plain], g, 'us'), slipped = g.map((y, i) => y.map((x, j) => ({ ...x, g: x.g + (c.slip.down[i]?.[j] || 0) })))
-  assert.equal(yearsPaid(a, slipped, 'us').kept, c.lostAt); assert.equal(total(a, 4, c.lostAt), c.after)
+  const c = compare([a, plain], g, 'us'), slipped = g.map(y => y.map(x => ({ ...x })))
+  c.slip.courses.forEach(({ year, course }) => { slipped[year][course].g = lower(slipped[year][course].g, 'us') })
+  assert.equal(yearsPaid(a, slipped, 'us').kept, c.slip.kept[0]); assert.equal(total(a, 4, c.slip.kept[0]), c.slip.cost[0]); assert.ok(c.slip.cost[0] > c.slip.cost[1])
 })
 test('a GPA exactly on the minimum is kept', () => {
   const g = [L('A- B+ B B-'), L('B+'), L('B')]; assert.equal(yearsPaid({ award: 1, min: 3.17 }, g, 'us').kept, 3)
@@ -47,11 +50,25 @@ test('one bad check with a probation year is forgiven', () => {
 })
 test('failed courses do not earn credits', () => {
   const a = { ...plain, cost: 40000, award: 15000, minCredits: 9 }, g = [L('A A A A'), L('A A A A'), L('A A A A'), L('A A A A')]
-  assert.equal(yearsPaid(a, [L('A A F F'), ...g.slice(1)], 'us').kept, 1); assert.equal(compare([a, plain], g, 'us').fails.count, 2)
+  assert.equal(yearsPaid(a, [L('A A F F'), ...g.slice(1)], 'us').kept, 1); assert.equal(yearsPaid(a, [L('A A A F'), ...g.slice(1)], 'us').kept, 4)
 })
 test('no condition, still cheaper after losing it, and a tie', () => {
   const g = Array(4).fill(L('B B'))
   assert.equal(compare([{ ...plain, cost: 20000 }, plain], g, 'us').kind, 'none')
   assert.equal(compare([{ ...plain, cost: 20000, award: 1000, min: 3 }, plain], g, 'us').kind, 'safe')
   assert.equal(compare([plain, plain], g, 'us').kind, 'tie')
+})
+test('a letter lower keeps the plus or minus, and stops at F', () => {
+  const to = g => SCALES.us.grades[lower(SCALES.us.grades.findIndex(x => x[0] === g), 'us')][0]
+  assert.deepEqual(['A', 'B+', 'C', 'C-', 'D', 'F'].map(to), ['B', 'C+', 'D', 'F', 'F', 'F'])
+})
+test('when both offers have the same rule, the same slip costs both scholarships', () => {
+  const g = Array(4).fill(L('A A- B+ B+ B B B B B- A-')), a = { cost: 45286, gift: 0, award: 19000, min: 3 }, b = { cost: 53232, gift: 0, award: 20000, min: 3 }
+  assert.equal(compare([a, b], g, 'us').slip, null)
+  assert.equal(compare([a, { ...b, min: 2.5 }], g, 'us').slip.count, 3)
+})
+test('twenty courses a year for five years is still quick', () => {
+  const y = Array.from({ length: 20 }, (_, i) => ({ g: i % 7, credits: [1, 1.5, 2, 3, 4][i % 5] })), t = Date.now()
+  compare([{ cost: 40000, gift: 0, award: 15000, min: 2.6, probation: true }, { cost: 35000, gift: 0, award: 5000, min: 2.5 }], Array(5).fill(y), 'us')
+  const ms = Date.now() - t; console.log(`largest case took ${ms} ms`); assert.ok(ms < 3000)
 })

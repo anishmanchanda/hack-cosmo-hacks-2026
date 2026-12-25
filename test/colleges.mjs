@@ -1,11 +1,14 @@
 // Every pair of the seven colleges. Does losing the cheaper one's scholarship at its first check make it the dearer one?
 import { COLLEGES as C } from '../data/colleges.js'
-import { total } from '../src/engine.js'
-let pairs = 0, flips = []
+import { SCALES, compare, total } from '../src/engine.js'
+const START = 'A A- B+ B+ B B B B B- A-'.split(' ').map(x => ({ g: SCALES.us.grades.findIndex(y => y[0] === x), credits: 3 }))
+let pairs = 0, flips = [], slips = []
 for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
   pairs++; const [x, y] = [C[i], C[j]].map(c => ({ ...c, gift: 0 })).sort((p, q) => total(p, 4) - total(q, 4))
+  const got = compare([x, y], Array(4).fill(START), 'us'); if (got.slip) slips.push(`${x.name} against ${y.name}: ${got.slip.count} courses one letter lower`)
   const lost = total(x, 4, x.firstCheck + (x.probation ? 1 : 0))
   if (lost > total(y, 4)) flips.push(`${x.name} is $${(total(y, 4) - total(x, 4)).toLocaleString('en-US')} cheaper than ${y.name}, or $${(lost - total(y, 4)).toLocaleString('en-US')} dearer after losing it`)
 }
-console.log(`${flips.length} of ${pairs} pairs flip (${Math.round(100 * flips.length / pairs)}%). Pass mark: 30%.`); flips.forEach(f => console.log('- ' + f))
+console.log(`${flips.length} of ${pairs} pairs flip (${Math.round(100 * flips.length / pairs)}%) if only the cheaper college's scholarship is lost at its first check. Pass mark: 30%.`); flips.forEach(f => console.log('- ' + f))
 C.forEach(c => console.log(`${c.name}: four years $${total({ ...c, gift: 0 }, 4).toLocaleString('en-US')}`))
+console.log(`\n${slips.length} of ${pairs} pairs flip when the same grades count at both colleges, starting from the page's example grades (3.27 average):`); slips.forEach(f => console.log('- ' + f))
