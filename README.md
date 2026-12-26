@@ -37,7 +37,7 @@ A US government report estimated that 91% of colleges leave out or understate wh
 - We wrote 14 sample letters ourselves. None is a real letter. We held 7 back until the letter reader was finished. On its first run on those 7 it got 55 of 56 fields right (98.2%) and filled in no wrong amount. Our mark was 85%. It missed one first check.
 - Of those 56 fields, 34 were stated in the letters and 22 should be left empty. It got 33 and 22 right.
 - That score is probably too kind. The same AI wrote the letters and the reader, so it knew what was in the held-back ones. Real letters will be harder.
-- After that run we added checks for problems such as the same grant listed twice, or amounts written as $4k. The score stayed the same.
+- After that run we tried more awkward text and found wrong amounts the 14 letters had missed. For example, a "Grant Total" line was added to its own parts. We fixed the ones we found. The score stayed the same.
 - Results are in `docs/letters-first-run.txt`, `docs/test-output.txt` and `docs/colleges-result.txt`.
 
 ## Limits

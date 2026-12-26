@@ -3,7 +3,7 @@
 const MONEY = /(₹|\$|£|€|\bRs\.?|\bINR|\bUSD)\s*(\d[\d,]*(?:\.\d+)?)/gi
 const NAME = /(?:[A-Z][\w'’.-]*[ \t]+)+(?:Scholarship|Award|Grant|Fellowship|Bursary|Waiver)\b/g
 const COST = /cost of attendance|\bCOA\b|\btotal\s+(?:(?:estimated|annual|yearly)\s+)*costs?\b|\b(?:annual|yearly) cost\b/i
-const NOT_COST = /\bnet\b|remaining|\bafter\b|\bdirect cost|balance/i
+const NOT_COST = /\bcosts? (?:of|for) (?:the )?(?:tuition|housing|fees|books|room|food)|\btuition cost|\bnet\b|remaining|\bafter\b|\bdirect cost|balance/i
 const PROGRESS = /satisfactory academic progress|\bSAP\b|federal aid|\ball (?:students|aid)\b/i
 const CHECK = /review|check|evaluat|assess/i
 const KINDS = { loan: /\bloans?\b|\bborrow|\bPLUS\b/i, work: /work[- ]?study|campus job/i, award: /scholarships?\b|\bawards?\b|\bmerit\b|fellowship|bursary|waiver|discount/i, gift: /\bgrants?\b/i }
@@ -32,7 +32,7 @@ const HALF = /^[\s,(]*(?:(?:paid|awarded)\s+)?(?:\/|per|a|each|every)\s*semester
 function yearly(t, next, table) {
   const all = [...t.matchAll(MONEY)].map(m => ({ n: Number(m[2].replace(/,/g, '')), rest: t.slice(m.index + m[0].length), before: t.slice(0, m.index) }))
   const ns = all.map(a => a.n)
-  if (all.some(a => /^\s*(?:k|lakhs?|lacs?|crores?|thousand|million)\b/i.test(a.rest) || /[-–(]\s*$/.test(a.before) && !/\w\s*\($/.test(a.before))) return { why: 'the amount is written in a way this page can\'t read safely' }
+  if (all.some(a => /^\s*(?:k|lakhs?|lacs?|crores?|thousand|million)\b/i.test(a.rest) || /(?:^|\s)[-–]$/.test(a.before) || /(?:^|[^\w\s])\s*\($/.test(a.before))) return { why: 'the amount is written in a way this page can\'t read safely' }
   if (/one[- ]time|(?:first|freshman) year only|non-?renewable|for (?:the|your) first year\b/i.test(t + (/^(?:this|it)\b/i.test(next) ? ' ' + next : ''))) return { why: 'it is paid once, not every year' }
   if (/\bup to\s*$|\bas much as\s*$|\bfrom\s*$|\bbetween\s*$/i.test(all[0].before)) return { why: 'it gives a limit or a range, not a set amount' }
   if (all.length === 3 && ns[0] + ns[1] === ns[2]) return { n: ns[2] }
@@ -74,12 +74,17 @@ export function readLetter(text) {
   // Money
   const groups = { cost: [], gift: [], award: [], loan: [], work: [] }
   units.forEach((u, i) => {
-    if (!cash(u)) return
+    if (!cash(u)) {
+      // "City Grant 2,000" with no currency sign: too unsure to use, but a sum without it would be too small.
+      const k = !GPA.test(u.text) && /(?<![\d.,-])(?:\d{1,3}(?:,\d{2,3})+|\d{3,6})(?:\.\d\d)?\s*$/.test(u.text) && !/20\d\d(?:\s*-\s*\d+)?\s*$/.test(u.text) && !/\btotals?\b/i.test(u.text) && ['loan', 'work', 'gift', 'award'].find(k => KINDS[k].test(u.text))
+      if (k) groups[k].push({ u, own: names(u.text), why: 'an amount has no currency sign' })
+      return
+    }
     const t = u.text, next = units[i + 1]?.line === u.line && !cash(units[i + 1]) ? units[i + 1].text : ''
     if (u.stray) return notes.push({ text: 'Amount with no clear label, not used', quote: t })
     const isCost = COST.test(t) && !NOT_COST.test(t)
     let kinds = Object.keys(KINDS).filter(k => KINDS[k].test(t))
-    if (!isCost && (NOT_COST.test(t) || /^\s*(?:sub-?)?total\b|\btotal (?:gift|aid|awards?|grants?|scholarships?|loans?|offer|financial)/i.test(t))) return notes.push({ text: 'Total or leftover cost, not used', quote: t })
+    if (!isCost && (NOT_COST.test(t) || /\b(?:sub-?)?totals?\b/i.test(t))) return notes.push({ text: 'Total or leftover cost, not used', quote: t })
     // "Merrow Grant Award" is a grant; "Merit Scholarship Loan" is a loan.
     const own = names(t).filter(n => !/^(?:Federal )?(?:Student )?Award$/.test(n))
     const item = { u, own, ...yearly(t, next, table) }
@@ -107,6 +112,11 @@ export function readLetter(text) {
       x.why = twin.why = 'the same money may be listed twice'; delete x.n; delete twin.n; return true
     })
   }
+  for (const k of ['gift', 'award', 'loan']) {
+    const list = groups[k], sum = list.reduce((t, x) => t + (x.n || 0), 0)
+    const top = list.length > 2 && list.find(x => x.n && x.n * 2 === sum)
+    if (top) { top.why = 'one line may be the total of the others'; delete top.n }
+  }
   const quotes = list => list.map(x => x.u.text)
   const add = (k, list, none) => {
     const bad = list.find(x => x.n == null)
@@ -129,7 +139,7 @@ export function readLetter(text) {
   else if (!tied.length) empty('award', 'Left empty: the letter names a scholarship but no grade or credit rule for it. Ask the college.', quotes(awards))
   else if (!shared) empty('award', 'Left empty: the scholarships have different rules, and this page can only follow one.', quotes(tied))
   else add('award', tied, '')
-  if (tied.length) awards.filter(a => !tied.includes(a)).forEach(a => notes.push({ text: 'Scholarship with no rule given, not counted', quote: a.u.text }))
+  if (tied.length) awards.filter(a => !tied.includes(a)).forEach(a => notes.push({ text: 'Scholarship with no rule given, not counted', quote: a.u.text, matters: true }))
 
   const apply = awards.length ? used : rules, many = 'Left empty: the scholarships have different rules.'
   const minRules = apply.filter(r => r.mins.length), mins = [...new Set(minRules.flatMap(r => r.mins))], q = list => list.map(r => r.u.text)

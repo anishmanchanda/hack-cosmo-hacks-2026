@@ -50,5 +50,5 @@ This is weaker than mark 3, which asked for 15 published letters. The same AI wr
 
 **Result, 27 Dec 2026: mark 8 met on made-up letters.** First run on the held-back letters: 55 of 56 fields right (98.2%), no wrong amount. Stated fields 33 of 34, fields that should be empty 22 of 22. The miss was H2, where the first check is only implied. We left it as it is. The first run is saved in `docs/letters-first-run.txt`.
 - The held-back letters were not run until the reader was finished, but the same AI had written them, so this was not a blind test.
-- Afterwards we tried more awkward text and found real mistakes: "$4k" was read as 4, the same grant listed twice was added twice, and a four-year total in brackets was read as one year. We fixed these and added tests. The score did not change.
+- Afterwards we tried more awkward text and found real mistakes: "$4k" was read as 4, the same grant listed twice was added twice, a four-year total in brackets was read as one year, a "Grant Total" line was added to its own parts, a row with no currency sign was skipped so the sum was too small, and the cost of tuition alone was read as the full cost. The 14 letters had missed all of these, so expect more like them in real letters. We fixed these and added tests. The score did not change.
 - Still not tested on any real letter.

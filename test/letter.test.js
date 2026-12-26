@@ -29,4 +29,18 @@ test('unclear money stays empty', () => {
   assert.equal(get('Total cost of attendance (4 years): $120,000').cost, null)
   assert.equal(get('You will receive the Hope Grant of $4,000.\nHope Grant   $4,000').gift, 4000)
 })
+test('totals are never added to their own parts, and no part is dropped silently', () => {
+  const two = 'Pell Grant $7,395\nCity Grant $2,000\n'
+  assert.equal(get(two + 'Grant Total $9,395').gift, 9395)
+  assert.equal(get('Grants $9,395\n' + two).gift, null)
+  assert.equal(get('Subsidized Loan $3,500\nUnsubsidized Loan $2,000\nLoan Total $5,500').loan, 5500)
+  assert.equal(get('Pell Grant $7,395\nState Grant 5,000').gift, null)
+  assert.equal(get('Pell Grant $7,395\nGrant details 2026-27').gift, 7395)
+})
+test('tuition is not the full cost, and a dash is not a minus sign', () => {
+  assert.equal(get('Total cost of tuition and fees: $21,300').cost, null)
+  assert.equal(get('Cost of Attendance – $42,500').cost, 42500)
+  assert.equal(get('Pell Grant - $7,395').gift, 7395)
+  assert.equal(get('Pell Grant -$7,395').gift, null)
+})
 test('text with nothing in it fills nothing', () => { for (const t of ['', 'Hello', '$', '\r\n\r\n']) assert.ok(Object.values(get(t)).every(v => v === null)) })

@@ -75,6 +75,7 @@ const open = () => s.offers.flatMap((o, i) => {
   if (!o.read) return []
   const who = o.name.trim() || `Offer ${i + 1}`, zero = ['gift', 'award'].filter(k => o[k] === ''), rule = o.award ? ['min', 'minCredits'].filter(k => o[k] === '') : [], out = []
   if (zero.length) out.push(`${who}: the ${zero.map(k => LABEL[k]).join(' and the ')} ${zero.length > 1 ? 'are' : 'is'} empty and counted as 0, so the price may be wrong. Type the figure if you know it.`.replace('grants is', 'grants are'))
+  o.read.notes.filter(n => n.matters).forEach(n => out.push(`${who}: "${n.quote}" isn't counted, because the letter gives no rule for it. If you keep it whatever happens, add it to the grants.`))
   if (rule.length) out.push(`${who}: no ${rule.map(k => LABEL[k]).join(' or ')} rule is used, because that is empty.`)
   if (o.award && o.firstCheck === '') out.push(`${who}: the first check isn't filled in, so we use the end of year 1.`)
   if (s.scale === 'ten' && o.min && +o.min <= 4) out.push(`${who}: an average of ${o.min} looks like the 4-point scale, but this page is set to 10 points.`)
