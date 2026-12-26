@@ -34,3 +34,16 @@
 - **The slip is counted differently now:** courses that come in one whole letter lower, each at most once. Counting single steps gave silly answers, such as one course falling from B- to F.
 - **The same grades now count at both colleges.** Our first version ignored that the other scholarship could be lost too.
 - **Works in any country:** any currency, US letters or the 10-point scale. Two Indian colleges were added with first-year fees. They aren't part of marks 5 and 6.
+
+## Changed 27 Dec 2026: paste an offer letter
+We dropped letter reading on 25 Dec because it wasn't new. We are adding it back because typing every figure is the page's biggest weakness. It is a help for filling in the form, not the headline. Plain code, no AI, no network.
+
+**Written before any parser code and before any test:**
+- 14 sample letters in `test/letters.js`. All are made up by us, with invented colleges. None is a real letter. L1 to L7 are for building. H1 to H7 are held back until the parser is finished.
+- Eight fields a letter: cost a year, grants kept, scholarship that depends on grades, loans, average needed, credits a year, first check, warning year. That is 56 held-back fields.
+- A field is right if it matches the figure we wrote down. If the letter doesn't say, or isn't clear, it is right only when left empty.
+- A wrong amount is any money field filled with a figure other than the one we wrote down, including one filled when it should be empty.
+
+**Pass mark 8:** on the held-back letters, at least 85% of fields right (48 of 56) and no wrong amount filled in. The first run is the result, even if we fix things later. We also report stated fields and empty fields apart, because leaving things empty is easy.
+
+This is weaker than mark 3, which asked for 15 published letters. The same AI wrote these letters and the parser, so the score is likely to look better than it would on real letters.
