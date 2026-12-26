@@ -47,3 +47,8 @@ We dropped letter reading on 25 Dec because it wasn't new. We are adding it back
 **Pass mark 8:** on the held-back letters, at least 85% of fields right (48 of 56) and no wrong amount filled in. The first run is the result, even if we fix things later. We also report stated fields and empty fields apart, because leaving things empty is easy.
 
 This is weaker than mark 3, which asked for 15 published letters. The same AI wrote these letters and the parser, so the score is likely to look better than it would on real letters.
+
+**Result, 27 Dec 2026: mark 8 met on made-up letters.** First run on the held-back letters: 55 of 56 fields right (98.2%), no wrong amount. Stated fields 33 of 34, fields that should be empty 22 of 22. The miss was H2, where the first check is only implied. We left it as it is. The first run is saved in `docs/letters-first-run.txt`.
+- The held-back letters were not run until the reader was finished, but the same AI had written them, so this was not a blind test.
+- Afterwards we tried more awkward text and found real mistakes: "$4k" was read as 4, the same grant listed twice was added twice, and a four-year total in brackets was read as one year. We fixed these and added tests. The score did not change.
+- Still not tested on any real letter.

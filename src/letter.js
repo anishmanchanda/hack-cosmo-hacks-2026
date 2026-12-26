@@ -32,6 +32,7 @@ const HALF = /^[\s,(]*(?:(?:paid|awarded)\s+)?(?:\/|per|a|each|every)\s*semester
 function yearly(t, next, table) {
   const all = [...t.matchAll(MONEY)].map(m => ({ n: Number(m[2].replace(/,/g, '')), rest: t.slice(m.index + m[0].length), before: t.slice(0, m.index) }))
   const ns = all.map(a => a.n)
+  if (all.some(a => /^\s*(?:k|lakhs?|lacs?|crores?|thousand|million)\b/i.test(a.rest) || /[-–(]\s*$/.test(a.before) && !/\w\s*\($/.test(a.before))) return { why: 'the amount is written in a way this page can\'t read safely' }
   if (/one[- ]time|(?:first|freshman) year only|non-?renewable|for (?:the|your) first year\b/i.test(t + (/^(?:this|it)\b/i.test(next) ? ' ' + next : ''))) return { why: 'it is paid once, not every year' }
   if (/\bup to\s*$|\bas much as\s*$|\bfrom\s*$|\bbetween\s*$/i.test(all[0].before)) return { why: 'it gives a limit or a range, not a set amount' }
   if (all.length === 3 && ns[0] + ns[1] === ns[2]) return { n: ns[2] }
@@ -41,7 +42,7 @@ function yearly(t, next, table) {
   const [a] = all
   if (HALF.test(a.rest)) return { n: a.n * 2, doubled: true }
   if (YEARLY.test(a.rest)) return { n: a.n }
-  if (/\b(?:over|for|across)\s+(?:all\s+)?(?:\d|two|three|four|five)\s+years|\b(?:four|4|three|3|five|5)-year\b/i.test(t)) return { why: 'it covers several years' }
+  if (/\b(?:over|for|across)\s+(?:all\s+)?(?:\d|two|three|four|five)\s+years|\b(?:four|4|three|3|five|5)-year\b|\(\s*(?:\d|three|four|five) years/i.test(t) || table === 'years') return { why: 'it covers several years' }
   if (/semester|\bterm\b|quarter|month|\bfall\b|\bspring\b/i.test(t) || table) return { why: 'it isn\'t clear if this is for a year or part of one' }
   return { n: a.n }
 }
@@ -54,7 +55,7 @@ export function readLetter(text) {
   const cash = u => u.text.match(MONEY), names = t => [...t.matchAll(NAME)].map(m => m[0].replace(/^(?:The|A|An|Your|Our|To|Keep|Both|This)\s+/, '').replace(/\s+/g, ' '))
   const has = (t, n) => t.replace(/\s+/g, ' ').includes(n)
   // Amounts with no yearly label can't be trusted if the letter says its table is for part of a year.
-  const table = /(?:amounts?|awards?|figures|aid)\b[^.\n$₹]{0,30}\b(?:per|each|by) (?:semester|term|quarter)/i.test(text.split('\n').filter(l => !/\d/.test(l)).join('\n'))
+  const table = /(?:amounts?|awards?|figures|aid)\b[^.\n$₹]{0,30}\bfor (?:all )?(?:\d|three|four|five) years/i.test(text) ? 'years' : /(?:amounts?|awards?|figures|aid)\b[^.\n$₹]{0,30}\b(?:per|each|by) (?:semester|term|quarter)/i.test(text.split('\n').filter(l => !/\d/.test(l)).join('\n'))
   const symbols = [...new Set([...text.matchAll(MONEY)].map(m => /^(?:rs|inr|₹)/i.test(m[1]) ? '₹' : /usd|\$/i.test(m[1]) ? '$' : m[1]))]
 
   // The rule for keeping the scholarship
@@ -95,6 +96,16 @@ export function readLetter(text) {
   for (const u of units) {
     const m = !cash(u) && u.text.length < 60 && u.text.match(/\b(Grant|Scholarship|Loan)\*?$/)
     if (m && !units.some(x => cash(x) && x.text.includes(u.text.replace(/\*$/, '')))) groups[{ Grant: 'gift', Scholarship: 'award', Loan: 'loan' }[m[1]]].push({ u, own: [], why: 'no amount is given for it' })
+  }
+  // The same money named twice, such as in a sentence and again in a table, must not be added twice.
+  for (const k of ['gift', 'award', 'loan']) {
+    const key = x => k === 'loan' ? (x.u.text.match(/unsubsidi[sz]ed|subsidi[sz]ed|PLUS|perkins/i) || [x.u.text])[0].toLowerCase() : x.own[0] || ''
+    groups[k] = groups[k].filter((x, i, list) => {
+      const twin = list.slice(0, i).find(y => key(y) === key(x) || (!x.own.length || !y.own.length) && k !== 'loan' && y.n === x.n)
+      if (!twin) return true
+      if (key(x) && key(twin) === key(x) && twin.n === x.n && twin.u.text !== x.u.text) return false
+      x.why = twin.why = 'the same money may be listed twice'; delete x.n; delete twin.n; return true
+    })
   }
   const quotes = list => list.map(x => x.u.text)
   const add = (k, list, none) => {

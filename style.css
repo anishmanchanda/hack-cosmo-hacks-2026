@@ -50,3 +50,7 @@ details{background:#fff;padding:12px 18px;margin-top:12px}summary{cursor:pointer
 li{margin:6px 0}a{color:#1d4f9f}
 footer{padding-top:10px;padding-bottom:40px;color:var(--soft)}
 @media(max-width:760px){.offers{grid-template-columns:1fr}.row{grid-template-columns:1fr auto;gap:2px 12px}.row .track{grid-column:1/-1;grid-row:2}.result{margin-left:-20px;margin-right:-20px;padding:24px 20px}.offer{padding:18px}.offer label{grid-template-columns:1fr 128px}}
+textarea{font:15px/1.4 ui-monospace,Menlo,monospace;color:inherit;width:100%;border:1px solid #6b7890;border-radius:6px;padding:8px 10px;resize:vertical}
+.paste{padding:0 0 10px;margin:0;clear:both}.paste .settings{margin-top:6px}.said{margin:8px 0;font-weight:600;font-size:16px}
+.from,.notes{font-size:14.5px;line-height:1.4;color:var(--soft);margin:0 0 8px}.from q,.notes q{color:var(--ink);background:#fff6c2;white-space:pre-line}.from q{margin-right:6px}.from.none{font-style:italic}
+.notes{padding-left:18px}.open{border-left:4px solid var(--mark);padding-left:10px}

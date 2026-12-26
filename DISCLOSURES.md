@@ -1,8 +1,9 @@
 # Disclosures
-- **AI:** Claude (Anthropic) suggested the idea, collected the college figures, and wrote the code, tests and text, under the entrant's direction. The page itself uses no AI.
+- **AI:** Claude (Anthropic) suggested the idea, collected the college figures, and wrote the code, tests and text, under the entrant's direction. The page itself uses no AI, and that includes the letter reader.
 - **Built during the event**, in December 2026. No earlier code was reused.
 - **Similar work by the same entrant:** another project, Thin Ice, also looks for the smallest change that flips a result, in a different subject. No code is shared.
 - **Figures:** from the colleges' own pages, read on 25 December 2026. Each is linked on the page and in `data/colleges.js`. The Arkansas award is worked out from two published tuition figures.
+- **Sample letters:** all 14 in `test/letters.js` are made up by us, with invented colleges. None is a real letter. Claude wrote both the letters and the reader, so it had seen the held-back letters before testing. The page's "Try a made-up letter" button uses two of them.
 - **Report cited:** US Government Accountability Office, GAO-23-104708.
 - **Libraries, fonts, images:** none.
 - **GradBuddy API:** not used.

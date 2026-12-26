@@ -1,5 +1,7 @@
 import { SCALES, compare, yearsPaid, total, lower, hasRule } from './engine.js'
 import { COLLEGES } from '../data/colleges.js'
+import { readLetter } from './letter.js'
+import { LETTERS } from '../test/letters.js'
 const $ = id => document.getElementById(id)
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n }
 const START = { us: 'A A- B+ B+ B B B B B- A-', ten: 'O O A+ A+ A+ A+ A A+ A+ A' }
@@ -27,13 +29,15 @@ function readGrades(text) {
   return !out.length ? { error: 'Type at least one grade.' } : out.length > 20 ? { error: 'Use 20 courses a year or fewer.' } : { list: out }
 }
 function readOffer(o, i) {
-  const n = { name: o.name.trim() || `Offer ${i + 1}`, probation: !!o.probation, firstCheck: +o.firstCheck }
+  const n = { name: o.name.trim() || `Offer ${i + 1}`, probation: !!o.probation, firstCheck: +o.firstCheck, unsure: !!o.read && o.award === '' }
   for (const k of ['cost', 'gift', 'award', 'loan', 'min', 'minCredits']) {
     n[k] = o[k] === '' ? 0 : Number(o[k])
     if (!Number.isFinite(n[k]) || n[k] < 0 || n[k] > 1e9) return { error: 'Use numbers from 0 up to 1,000,000,000.', field: k }
   }
   for (const k of ['cost', 'gift', 'award', 'loan']) n[k] = Math.round(n[k])
   if (Math.abs(n.min * 100 - Math.round(n.min * 100)) > 1e-6) return { error: 'Use at most two decimals for the average.', field: 'min' }
+  const cur = /^(rs\.?|inr)$/i.test(s.cur.trim()) ? '₹' : /^usd?\$?$/i.test(s.cur.trim()) ? '$' : s.cur.trim()
+  if (o.read?.cur && o.read.cur !== cur) return { error: `This letter uses ${o.read.cur}, but the page is set to ${s.cur || 'no currency'}. Nothing is converted. Change the currency at the top, and make sure both offers use it.` }
   if (!n.cost) return { error: 'Add the full cost for one year.', field: 'cost' }
   if (n.gift + n.award > n.cost) return { error: 'The grants and scholarship add up to more than the cost. Check the amounts.', field: 'award' }
   if (n.min > SCALES[s.scale].max) return { error: `The average you need can't be above ${SCALES[s.scale].max}.`, field: 'min' }
@@ -41,13 +45,50 @@ function readOffer(o, i) {
   return n
 }
 
+// What the letter reader found for a field, in the letter's own words, or why it is empty.
+const LABEL = { cost: 'full cost', gift: 'grants', award: 'scholarship that depends on grades', loan: 'loans', min: 'average', minCredits: 'credits a year', firstCheck: 'first check', probation: 'warning year' }
+function source(o, k, i) {
+  const f = o.read?.found[k]; if (!f) return null
+  const p = el('p', { className: 'from' + (f.value === null ? ' none' : ''), id: `from-${k}${i}` })
+  if (o.changed?.[k]) p.textContent = 'You changed this, so it no longer comes from the letter.'
+  else p.append(f.value === null ? f.why : f.quotes.length > 1 && ['gift', 'award', 'loan'].includes(k) ? 'Added up from: ' : 'From the letter: ', ...f.quotes.map(q => el('q', { textContent: q })), f.doubled ? ' Doubled, because it says per semester.' : '')
+  return p
+}
+const changed = (o, k, i) => { if (!o.read) return; (o.changed ||= {})[k] = true; $(`from-${k}${i}`)?.replaceWith(source(o, k, i)) }
+function readInto(i, text) {
+  const read = readLetter(text), o = { ...blank, read, letter: text }
+  for (const k in read.found) o[k] = read.found[k].value ?? (k === 'probation' ? false : '')
+  s.offers[i] = o; down = []; draw(); $(`said${i}`).focus()
+}
+function paste(o, i) {
+  const box = el('textarea', { id: `letter${i}`, rows: 6, maxLength: 50000, value: o.letter || '' })
+  const go = el('button', { type: 'button', textContent: 'Fill in what it says' }), sample = el('button', { type: 'button', className: 'quiet', textContent: 'Try a made-up letter' })
+  const said = el('p', { id: `said${i}`, tabIndex: -1, className: 'said' })
+  go.onclick = () => { if (box.value.trim()) return readInto(i, box.value); said.textContent = 'Paste the text of the letter first.' }
+  sample.onclick = () => readInto(i, LETTERS[i].text)
+  if (o.read) { const all = Object.values(o.read.found), n = all.filter(f => f.value !== null).length; said.textContent = `Filled in ${n} of ${all.length}. Check each one against the letter.${n < all.length ? ' The rest are empty because the letter doesn\'t say, or isn\'t clear.' : ''}` }
+  return el('details', { className: 'paste', open: !!o.read }, el('summary', { textContent: 'Paste your offer letter' }), el('label', { className: 'wide' }, 'The text of the letter. This replaces the offer below.', box), el('div', { className: 'settings' }, go, sample), said,
+    o.read?.notes.length ? el('ul', { className: 'notes' }, ...o.read.notes.map(n => el('li', {}, n.text + ': ', el('q', { textContent: n.quote })))) : null)
+}
+// Things a pasted letter left open that could change the answer.
+const open = () => s.offers.flatMap((o, i) => {
+  if (!o.read) return []
+  const who = o.name.trim() || `Offer ${i + 1}`, zero = ['gift', 'award'].filter(k => o[k] === ''), rule = o.award ? ['min', 'minCredits'].filter(k => o[k] === '') : [], out = []
+  if (zero.length) out.push(`${who}: the ${zero.map(k => LABEL[k]).join(' and the ')} ${zero.length > 1 ? 'are' : 'is'} empty and counted as 0, so the price may be wrong. Type the figure if you know it.`.replace('grants is', 'grants are'))
+  if (rule.length) out.push(`${who}: no ${rule.map(k => LABEL[k]).join(' or ')} rule is used, because that is empty.`)
+  if (o.award && o.firstCheck === '') out.push(`${who}: the first check isn't filled in, so we use the end of year 1.`)
+  if (s.scale === 'ten' && o.min && +o.min <= 4) out.push(`${who}: an average of ${o.min} looks like the 4-point scale, but this page is set to 10 points.`)
+  return out
+})
+
 function drawOffers() {
   $('offers').replaceChildren(...s.offers.map((o, i) => {
     const input = (key, label, type, extra = {}) => {
       const f = el('input', { type, id: `${key}${i}`, value: o[key] ?? '', ...(type === 'number' ? { min: 0, step: 'any', inputMode: 'decimal' } : { maxLength: 40 }), ...extra })
-      f.setAttribute('aria-describedby', `err${i}`)
-      f.oninput = () => { o[key] = f.validity.badInput ? 'x' : f.value; down = []; later() }
-      return el('label', type === 'text' ? { className: 'wide' } : {}, label, f)
+      f.setAttribute('aria-describedby', `err${i} from-${key}${i}`)
+      f.oninput = () => { o[key] = f.validity.badInput ? 'x' : f.value; changed(o, key, i); down = []; later() }
+      const row = el('label', type === 'text' ? { className: 'wide' } : {}, label, f), from = source(o, key, i)
+      return from ? el('div', {}, row, from) : row
     }
     const pick = el('select', { id: `pick${i}` }, el('option', { value: '', textContent: 'Your own offer' }), ...[['India', true], ['United States', false]].map(([label, india]) => el('optgroup', { label }, ...COLLEGES.map((c, k) => !!c.india === india ? el('option', { value: k, textContent: c.name, selected: c.name === o.name }) : null))))
     pick.onchange = () => {
@@ -58,14 +99,14 @@ function drawOffers() {
       }
       s.offers[i] = pick.value === '' ? { ...blank } : real(k); down = []; draw(); $(`pick${i}`).focus()
     }
-    const first = el('select', { id: `firstCheck${i}` }, ...[1, 2].map(y => el('option', { value: y, textContent: `After year ${y}`, selected: y === +o.firstCheck })))
-    first.onchange = () => { o.firstCheck = +first.value; down = []; update() }
-    const prob = el('input', { type: 'checkbox', id: `probation${i}`, checked: !!o.probation }); prob.onchange = () => { o.probation = prob.checked; down = []; update() }
-    return el('fieldset', { className: 'offer' }, el('legend', { textContent: `Offer ${i + 1}` }),
+    const first = el('select', { id: `firstCheck${i}` }, o.read ? el('option', { value: '', textContent: 'Not stated', selected: !o.firstCheck }) : null, ...[1, 2].map(y => el('option', { value: y, textContent: `After year ${y}`, selected: y === +o.firstCheck })))
+    first.onchange = () => { o.firstCheck = first.value && +first.value; changed(o, 'firstCheck', i); down = []; update() }
+    const prob = el('input', { type: 'checkbox', id: `probation${i}`, checked: !!o.probation }); prob.onchange = () => { o.probation = prob.checked; changed(o, 'probation', i); down = []; update() }
+    return el('fieldset', { className: 'offer' }, el('legend', { textContent: `Offer ${i + 1}` }), paste(o, i),
       el('label', { className: 'wide' }, 'Fill in from a real college, or type your own', pick), ...FIELDS.map(f => input(...f)),
       el('div', { className: 'fine' }, el('b', { textContent: 'The fine print' }),
         input('min', 'Average you must keep', 'number'), input('minCredits', 'Credits to pass each year, if stated', 'number'),
-        el('label', {}, 'First check', first), el('label', {}, 'One warning year before you lose it', prob)),
+        el('label', {}, 'First check', first), source(o, 'firstCheck', i), el('label', {}, 'One warning year before you lose it', prob), source(o, 'probation', i)),
       el('p', { className: 'err', id: `err${i}`, hidden: true }))
   }))
 }
@@ -83,7 +124,7 @@ function sentence(r, o) {
   const a = o[r.cheaper], b = o[1 - r.cheaper], N = s.years, gap = money(r.gap)
   const big = (...k) => el('p', { className: 'big' }, ...k), mark = t => el('mark', { textContent: t })
   if (r.kind === 'tie') return [big(`Both cost ${money(r.full[0])} over ${N} years if you keep every scholarship.`)]
-  if (r.kind === 'none') return [big(`${a.name} is ${gap} cheaper over ${N} years.`), el('p', { textContent: a.award ? 'You haven\'t added a rule for its scholarship. If the letter has one, put it in the fine print above.' : 'Its price doesn\'t depend on your grades, so there\'s no catch in the numbers you gave.' })]
+  if (r.kind === 'none') return [big(`${a.name} is ${gap} cheaper over ${N} years.`), el('p', { textContent: a.unsure ? 'The scholarship is empty, so we can\'t tell if this price depends on your grades. Fill it in above to check.' : a.award ? 'You haven\'t added a rule for its scholarship. If the letter has one, put it in the fine print above.' : 'Its price doesn\'t depend on your grades, so there\'s no catch in the numbers you gave.' })]
   if (r.kind === 'safe' && r.worst === r.full[r.cheaper]) return [big(`${a.name} is ${gap} cheaper over ${N} years.`), el('p', { textContent: `Under this rule, the scholarship can't be lost within ${N} years.` })]
   if (r.kind === 'safe') return [big(`${a.name} is ${gap} cheaper, and never costs more even if you lose the scholarship.`), el('p', { textContent: `Losing it at the first chance would bring ${a.name} to ${money(r.worst)}. ${b.name} costs ${money(r.full[1 - r.cheaper])}.` })]
   const out = [], until = r.needYears >= N ? `all ${N} years` : `at least ${plural(r.needYears, 'year')}`
@@ -115,7 +156,7 @@ function update() {
   if (bad) { last = null; $('result').replaceChildren(el('p', { className: 'big', textContent: 'Fix the part marked in red to see the answer.' })); $('live').hidden = true; for (let y = 0; y < s.years; y++) { $(`chips${y}`).replaceChildren(); $(`check${y}`).textContent = '' } return }
   const r = compare(offers, grades, s.scale); last = r
   const loans = offers.filter(o => o.loan).map(o => `${o.name} includes ${money(o.loan * s.years)} of loans over ${s.years} years.`)
-  $('result').replaceChildren(...sentence(r, offers), ...[loans.length ? el('p', { textContent: `${loans.join(' ')} You pay that back, so it isn't taken off the price.` }) : null, bars(r, offers)].filter(Boolean))
+  $('result').replaceChildren(...sentence(r, offers), ...open().map(t => el('p', { className: 'open', textContent: t })), ...[loans.length ? el('p', { textContent: `${loans.join(' ')} You pay that back, so it isn't taken off the price.` }) : null, bars(r, offers)].filter(Boolean))
   $('show').hidden = !(r.slip && r.slip.count)
   drawGrades(offers, grades, r)
 }
@@ -148,7 +189,7 @@ $('cur').oninput = e => { s.cur = e.target.value; later() }
 $('years').onchange = e => { s.years = +e.target.value; down = []; draw() }
 $('scale').onchange = e => { saved[s.scale] = { text: s.text, min: s.offers.map(o => [o.name, o.min]) }; s.scale = e.target.value
   const old = saved[s.scale]; s.text = old ? old.text : Array(5).fill(START[s.scale])
-  s.offers.forEach((o, i) => { if (old?.min[i][0] === o.name) o.min = old.min[i][1]; else if (o.min !== '') o.min = s.scale === 'us' ? 3 : 7 }); down = []; draw() }
+  s.offers.forEach((o, i) => { if (o.read) return; if (old?.min[i][0] === o.name) o.min = old.min[i][1]; else if (o.min !== '') o.min = s.scale === 'us' ? 3 : 7 }); down = []; draw() }
 $('rupee').onclick = () => { s = { cur: '₹', years: 4, scale: 'ten', text: Array(5).fill(START.ten), offers: [real(7), real(8)] }; down = []; draw() }
 $('show').onclick = () => { down = []; last.slip.courses.forEach(c => { (down[c.year] ||= [])[c.course] = 1 }); update(); $('live').scrollIntoView({ block: 'center' }) }
 $('reset').onclick = () => { down = []; update() }

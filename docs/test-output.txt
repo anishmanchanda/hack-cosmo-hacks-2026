@@ -1,25 +1,38 @@
 compared 1000 cases with a catch: 286 with a warning year, 534 where both offers have a rule, 409 where no slip can do it
-largest case took 53 ms
-✔ smallest slip matches trying every combination, 1,000 random cases with a catch (99.803292ms)
-✔ the slip shown really does lose the scholarship (0.263875ms)
-✔ a GPA exactly on the minimum is kept (0.094291ms)
-✔ first check in year two ignores a bad first year (0.060083ms)
-✔ one bad check with a probation year is forgiven (0.080125ms)
-✔ failed courses do not earn credits (0.076875ms)
-✔ no condition, still cheaper after losing it, and a tie (0.06525ms)
-✔ a letter lower keeps the plus or minus, and stops at F (0.629375ms)
-✔ when both offers have the same rule, the same slip costs both scholarships (0.766292ms)
-✔ twenty courses a year for five years is still quick (53.435667ms)
-✔ the warning year is given once (0.110916ms)
-✔ a price that only ties does not count as cheaper (0.168625ms)
-ℹ tests 12
+largest case took 67 ms
+✔ smallest slip matches trying every combination, 1,000 random cases with a catch (157.232917ms)
+✔ the slip shown really does lose the scholarship (0.2715ms)
+✔ a GPA exactly on the minimum is kept (0.09575ms)
+✔ first check in year two ignores a bad first year (0.060042ms)
+✔ one bad check with a probation year is forgiven (0.080459ms)
+✔ failed courses do not earn credits (0.065166ms)
+✔ no condition, still cheaper after losing it, and a tie (0.062834ms)
+✔ a letter lower keeps the plus or minus, and stops at F (2.55975ms)
+✔ when both offers have the same rule, the same slip costs both scholarships (0.781333ms)
+✔ twenty courses a year for five years is still quick (67.629334ms)
+✔ the warning year is given once (0.156542ms)
+✔ a price that only ties does not count as cheaper (0.174375ms)
+✔ every filled field quotes exact words from the letter, and every empty one gives a reason (25.591542ms)
+✔ no wrong amount in any sample letter (5.651334ms)
+✔ doubles only when the text says per semester (0.291125ms)
+✔ loans and work-study are never counted as grants (0.13175ms)
+✔ unclear money stays empty (1.136375ms)
+✔ text with nothing in it fills nothing (0.143709ms)
+ℹ tests 18
 ℹ suites 0
-ℹ pass 12
+ℹ pass 18
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 212.112667
+ℹ duration_ms 358.679208
+
+Made-up letters, used to build the parser:
+  56 of 56 fields right (100%). Stated: 35 of 35. Rightly left empty: 21 of 21. Wrong amounts: 0. Other wrong entries: 0.
+
+Made-up letters, held back until the parser was finished:
+  H2 firstCheck: got null, should be 1. The letter doesn't say when it is first checked.
+  55 of 56 fields right (98.2%). Stated: 33 of 34. Rightly left empty: 22 of 22. Wrong amounts: 0. Other wrong entries: 0.
 11 of 21 pairs flip (52%) if only the cheaper college's scholarship is lost at its first check. Pass mark: 30%.
 - Alabama in Huntsville is $37,496 cheaper than Arkansas, or $6,504 dearer after losing it
 - Alabama in Huntsville is $27,296 cheaper than Mississippi State, or $16,704 dearer after losing it

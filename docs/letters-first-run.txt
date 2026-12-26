@@ -1,0 +1,4 @@
+
+Made-up letters, held back until the parser was finished:
+  H2 firstCheck: got null, should be 1. The letter doesn't say when it is first checked.
+  55 of 56 fields right (98.2%). Stated: 33 of 34. Rightly left empty: 22 of 22. Wrong amounts: 0. Other wrong entries: 0.
