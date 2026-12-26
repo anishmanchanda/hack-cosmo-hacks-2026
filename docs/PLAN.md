@@ -61,3 +61,5 @@ This is weaker than mark 3, which asked for 15 published letters. The same AI wr
 **Score:** take one student who flipped and one who didn't. How often does the warning rank the flipped one as more in danger? Ties count half. Price only always scores 50%.
 **Mark:** ours must beat the average gap by at least 5 points. One run, seed 27122026. Reported whichever way it goes.
 **Known limit:** the students are simulated, and the engine that counts the slip also works out who flipped.
+
+**Result, 27 Dec 2026: mark met.** Smallest slip 96.8%, average gap 78.9%, 105 flips in 2,100 students. One run. Afterwards we added a harder rival that also checks whether losing the scholarship changes the order: 87.7%. Saved in `docs/rival-result.txt`.

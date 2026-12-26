@@ -10,9 +10,11 @@ for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) for (l
   const hoped = Array.from({ length: 4 }, () => Array.from({ length: 10 }, () => ({ g: near(Math.min(4, level + (rnd() - 0.5) * 1.4)), credits: 3 })))
   const real = hoped.map(y => y.map(c => rnd() < p ? { ...c, g: lower(c.g, 'us') } : c))
   const got = compare(offers, hoped, 'us'), a = got.cheaper, cost = offers.map(o => total(o, 4, yearsPaid(o, real, 'us').kept))
-  all.push({ flip: cost[a] > cost[1 - a], ours: got.slip ? got.slip.count : Infinity, gap: offers[a].min ? gpa(hoped.flat(), 'us') - offers[a].min : Infinity })
+  all.push({ flip: cost[a] > cost[1 - a], flips: got.kind === 'catch', ours: got.slip ? got.slip.count : Infinity, gap: offers[a].min ? gpa(hoped.flat(), 'us') - offers[a].min : Infinity })
 }
 const F = all.filter(x => x.flip), N = all.filter(x => !x.flip)
 const score = k => { let s = 0; for (const f of F) for (const n of N) s += f[k] < n[k] ? 1 : f[k] === n[k] ? 0.5 : 0; return 100 * s / F.length / N.length }
+for (const x of all) x.careful = x.flips ? x.gap : Infinity // added after the first run: also works out the prices if the scholarship is lost
+const careful = score('careful')
 const [ours, gap] = [score('ours'), score('gap')]
-console.log(`${all.length} students, ${F.length} flipped.\nPrice only: 50.0%\nAverage above the minimum: ${gap.toFixed(1)}%\nSmallest slip: ${ours.toFixed(1)}%\nMark: ahead by 5 points. ${ours - gap >= 5 ? 'Met' : 'Missed'} (${(ours - gap).toFixed(1)}).`)
+console.log(`${all.length} students, ${F.length} flipped.\nPrice only: 50.0%\nAverage above the minimum: ${gap.toFixed(1)}%\nSmallest slip: ${ours.toFixed(1)}%\nMark: ahead by 5 points. ${ours - gap >= 5 ? 'Met' : 'Missed'} (${(ours - gap).toFixed(1)}).\nAdded after the first run, a harder rival: the same average, but only when losing the scholarship would make that offer dearer: ${careful.toFixed(1)}%`)

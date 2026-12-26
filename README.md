@@ -38,7 +38,9 @@ A US government report estimated that 91% of colleges leave out or understate wh
 - Of those 56 fields, 34 were stated in the letters and 22 should be left empty. It got 33 and 22 right.
 - That score is probably too kind. The same AI wrote the letters and the reader, so it knew what was in the held-back ones. Real letters will be harder.
 - After that run we tried more awkward text and found wrong amounts the 14 letters had missed. For example, a "Grant Total" line was added to its own parts. We fixed the ones we found. The score stayed the same.
-- Results are in `docs/letters-first-run.txt`, `docs/test-output.txt` and `docs/colleges-result.txt`.
+- Is the smallest slip a better warning than simply asking how far your average is above the minimum? We tried 2,100 simulated students on the real US pairs; 105 of them ended up with the dearer offer. Shown one of those and one other student, the slip picked the right one 96.8% of the time and the simple average 78.9%. Our mark was 5 points better.
+- We then made the simple method smarter, by also checking whether losing the scholarship would change the answer at all. It reached 87.7%. The students are made up, and our own engine decided who flipped, so this is not proof about real students.
+- Results are in `docs/rival-result.txt`, `docs/letters-first-run.txt`, `docs/test-output.txt` and `docs/colleges-result.txt`.
 
 ## Limits
 - The letter reader has not been tried on a real offer letter. It reads pasted text, not photos or PDFs, and only in English. It can still misread a letter, so check each figure.
