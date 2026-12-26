@@ -52,3 +52,12 @@ This is weaker than mark 3, which asked for 15 published letters. The same AI wr
 - The held-back letters were not run until the reader was finished, but the same AI had written them, so this was not a blind test.
 - Afterwards we tried more awkward text and found real mistakes: "$4k" was read as 4, the same grant listed twice was added twice, a four-year total in brackets was read as one year, a "Grant Total" line was added to its own parts, a row with no currency sign was skipped so the sum was too small, and the cost of tuition alone was read as the full cost. The 14 letters had missed all of these, so expect more like them in real letters. We fixed these and added tests. The score did not change.
 - Still not tested on any real letter.
+
+## Simple rival, planned 27 Dec 2026, before running it
+**Question:** does the smallest slip warn of a flip better than a sum anyone can do: expected average minus the minimum average?
+**Input:** the 21 pairs of the seven real US colleges, with 100 made-up students each. Each student gets an expected level from 2.6 to 3.9 and four years of 10 courses around it. Then their real grades: every course may come in one letter lower, with a chance per student between 0 and 50%.
+**A flip:** at the real grades, the offer that looked cheaper costs more over four years.
+**Three warnings, scored on the same students:** price only (never warns), the average gap (smaller means more danger), and our smallest slip (fewer courses means more danger, no slip means none).
+**Score:** take one student who flipped and one who didn't. How often does the warning rank the flipped one as more in danger? Ties count half. Price only always scores 50%.
+**Mark:** ours must beat the average gap by at least 5 points. One run, seed 27122026. Reported whichever way it goes.
+**Known limit:** the students are simulated, and the engine that counts the slip also works out who flipped.
