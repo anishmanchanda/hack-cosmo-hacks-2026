@@ -4,7 +4,7 @@
 **Tagline:** See how small a grade slip makes your cheaper college offer the expensive one.
 **Division:** College+ (undergraduate)
 **Built with:** JavaScript, HTML, CSS, Node.js test runner
-**Links:** code https://github.com/anishmanchanda/hack-cosmo-hacks-2026, live page https://anishmanchanda.github.io/hack-cosmo-hacks-2026/, video [[VIDEO]]
+**Links:** code https://github.com/anishmanchanda/hack-cosmo-hacks-2026, live page https://anishmanchanda.github.io/hack-cosmo-hacks-2026/, video https://youtu.be/45C_qQ7S-BM
 **Prize to enter as well:** GradBuddy, Best Overall Project (helps students decide about paying for education). We don't use their API, which the rules say is optional.
 
 ## Inspiration

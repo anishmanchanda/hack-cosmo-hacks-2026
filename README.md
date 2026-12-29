@@ -4,6 +4,8 @@ Two college offers. One looks cheaper because of a scholarship, and the scholars
 
 **Try it:** https://anishmanchanda.github.io/hack-cosmo-hacks-2026/
 
+**Video:** https://youtu.be/45C_qQ7S-BM
+
 Example from the page: Mississippi State is $10,200 cheaper than Arkansas over four years, until 3 of 10 first-year courses come in one letter lower. Then it costs $46,800 more.
 
 In India, BML Munjal with its top scholarship is ₹4,80,000 cheaper than Bennett over four years, at first-year fees. But BML Munjal's needs an 8.5 average and Bennett's needs 8. From a 9.0 average, 6 of 10 courses coming in one letter lower makes BML Munjal ₹7,80,000 dearer.
