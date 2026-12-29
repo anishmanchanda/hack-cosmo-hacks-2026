@@ -4,17 +4,17 @@
 **Tagline:** See how small a grade slip makes your cheaper college offer the expensive one.
 **Division:** College+ (undergraduate)
 **Built with:** JavaScript, HTML, CSS, Node.js test runner
-**Links:** code [[REPO]], live page [[DEMO]], video [[VIDEO]]
+**Links:** code https://github.com/anishmanchanda/hack-cosmo-hacks-2026, live page https://anishmanchanda.github.io/hack-cosmo-hacks-2026/, video [[VIDEO]]
 **Prize to enter as well:** GradBuddy, Best Overall Project (helps students decide about paying for education). We don't use their API, which the rules say is optional.
 
 ## Inspiration
 Many scholarships last only while your grades stay above a set average. Offer letters show the first-year price, so it's easy to pick the college that costs more in the end.
 
 ## What it does
-You paste or type in two offers, then add the grades you expect. When you paste a letter, each filled field shows the exact words it came from, and anything unclear stays empty. The Catch tells you which is cheaper, then finds the fewest courses that, each one letter lower, make it the dearer one. With our example grades, Mississippi State is $10,200 cheaper than Arkansas until 3 courses slip. Then it costs $46,800 more. It works in any currency, with US letters or a 10-point scale, and it has real offers from seven US colleges and two in India.
+You paste or type in two offers, then add the grades you expect. When you paste a letter, each filled field shows the exact words it came from, and anything unclear stays empty. The Catch tells you which is cheaper, then finds the fewest courses that, each one letter lower, make it the dearer one. With our example grades, Mississippi State is $10,200 cheaper than Arkansas until 3 courses slip. Then it costs $46,800 more. It works in any currency, with US letters or a 10-point scale, and it comes with published figures from seven US colleges and two in India.
 
 ## How we built it
-It's a plain web page with no server and no accounts. The search goes year by year, keeps the fewest slipped courses for every possible grade total, and applies each college's rules to the same grades. The letter reader uses fixed rules, with no AI. We used Claude to write the code and collect figures from college websites.
+It's a plain web page with no server and no accounts. The search goes year by year, keeps the fewest slipped courses for every possible grade total, and applies each college's rules to the same grades. The letter reader uses fixed rules, with no AI. Claude (Anthropic), an AI tool, suggested the idea, collected the figures from college websites, and wrote the code, the tests and this text. The video's voice is synthetic, made with Google Gemini.
 
 ## Challenges
 Our first version said "7 grades slip by one step" when it meant one course falling from B- to F. We now count whole letters, once per course. It also forgot that the same bad year could cost you both scholarships. We report two results for the 21 US pairs. If only the cheaper college's scholarship is lost, 11 flip. If the same grades count at both and each course drops by one letter at most, 4 flip from our example grades.
@@ -24,8 +24,13 @@ The answer matched a separate check that tries every combination in all 1,000 ra
 
 The letter reader got 55 of 56 fields right on 7 letters we held back, and filled in no wrong amount. We made those letters up ourselves, and the same AI wrote the reader, so real letters will probably score lower.
 
+We also compared the smallest slip with a simpler warning, how far your average is above the minimum. On 2,100 simulated students, the slip picked out the one who ended up with the dearer offer 96.8% of the time, against 78.9%. A smarter version of the simple warning reached 87.7%. Our own engine decided who flipped, so this is not proof about real students.
+
 ## What we learned
 Two colleges can ask for the same average and still carry different risks, because of when they check and whether you get a warning year.
+
+## Limits
+No student has tried it yet, and it has not read a real offer letter. Prices stay the same each year. It isn't financial advice.
 
 ## What's next
 Try the letter reader on real offer letters, test the page with students choosing a college, add colleges from more countries, and handle checks every term.

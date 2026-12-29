@@ -2,7 +2,7 @@
 
 Two college offers. One looks cheaper because of a scholarship, and the scholarship depends on your grades. The Catch shows how small a slip makes it the expensive one.
 
-**Try it:** [[DEMO]]
+**Try it:** https://anishmanchanda.github.io/hack-cosmo-hacks-2026/
 
 Example from the page: Mississippi State is $10,200 cheaper than Arkansas over four years, until 3 of 10 first-year courses come in one letter lower. Then it costs $46,800 more.
 
